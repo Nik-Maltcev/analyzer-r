@@ -1,0 +1,263 @@
+{% extends "seo/base_seo.html" %}
+
+{% block title %}{{ page.title }}{% endblock %}
+{% block description %}{{ page.meta_desc }}{% endblock %}
+{% block og_title %}{{ page.title }}{% endblock %}
+{% block og_description %}{{ page.meta_desc }}{% endblock %}
+{% block robots %}
+{% if is_published %}
+<meta name="robots" content="index, follow">
+{% else %}
+<meta name="robots" content="noindex, follow">
+{% endif %}
+{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">{{ breadcrumbs_ld|safe }}</script>
+<script type="application/ld+json">{{ article_ld|safe }}</script>
+{% if faq_ld %}
+<script type="application/ld+json">{{ faq_ld|safe }}</script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<nav class="seo-breadcrumbs" aria-label="Хлебные крошки">
+    <a href="/">Главная</a>
+    <span>/</span>
+    <a href="/news">Новости и аналитика</a>
+    <span>/</span>
+    <a href="/news/{{ category }}">{{ page.category_label }}</a>
+    <span>/</span>
+    <span>{{ page.h1 }}</span>
+</nav>
+
+<section class="seo-hero">
+    <div class="seo-kicker">{{ page.category_label }} · {{ page.intent_label }}</div>
+    <h1>{{ page.h1 }}</h1>
+    <p class="seo-lead">{{ page.meta_desc }}</p>
+    <a class="seo-cta-btn" href="/app?market={{ live.market }}">Открыть сигналы по рынку {{ live.market|upper }} →</a>
+</section>
+
+{% if live.has_asset_stats and live.asset_stats %}
+{% set st = live.asset_stats %}
+<section class="seo-metrics-grid" aria-label="Актуальные метрики актива">
+    <div class="seo-metric-card">
+        <div class="seo-metric-label">Последнее закрытие ({{ st.date }})</div>
+        <div class="seo-metric-value">{{ "%.4f"|format(st.close) if st.close < 10 else "%.2f"|format(st.close) }}</div>
+    </div>
+    {% if st.ret_7d is not none %}
+    <div class="seo-metric-card">
+        <div class="seo-metric-label">Изменение 7д</div>
+        <div class="seo-metric-value {{ 'pos' if st.ret_7d >= 0 else 'neg' }}">
+            {{ "%+.2f"|format(st.ret_7d) }}%
+        </div>
+    </div>
+    {% endif %}
+    {% if st.ret_30d is not none %}
+    <div class="seo-metric-card">
+        <div class="seo-metric-label">Изменение 30д</div>
+        <div class="seo-metric-value {{ 'pos' if st.ret_30d >= 0 else 'neg' }}">
+            {{ "%+.2f"|format(st.ret_30d) }}%
+        </div>
+    </div>
+    {% endif %}
+    {% if st.vol_ann_pct is not none %}
+    <div class="seo-metric-card">
+        <div class="seo-metric-label">Годовая волатильность (30д)</div>
+        <div class="seo-metric-value">{{ st.vol_ann_pct }}%</div>
+    </div>
+    {% endif %}
+    <div class="seo-metric-card">
+        <div class="seo-metric-label">Диапазон 90д</div>
+        <div class="seo-metric-value" style="font-size:15px;">
+            {{ "%.2f"|format(st.low_90d) }} — {{ "%.2f"|format(st.high_90d) }}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if live.forecast %}
+{% set fc = live.forecast %}
+<section class="seo-section seo-forecast-card" aria-label="Динамический прогноз">
+    <div class="seo-forecast-head">
+        <div>
+            <span class="seo-fresh-badge">Обновлено {{ fc.updated_date }}</span>
+            <h2 style="margin-top: 8px; margin-bottom: 4px;">
+                Прогноз {{ page.asset_name or page.ticker }} на завтра и неделю
+            </h2>
+        </div>
+        <span class="seo-stance-pill seo-stance-{{ fc.stance }}">{{ fc.stance_label }}</span>
+    </div>
+
+    <p class="seo-forecast-summary">{{ fc.summary_text }}</p>
+
+    <div class="seo-corridor-grid">
+        <div class="seo-corridor-box">
+            <div class="seo-metric-label">Базовый коридор на завтра (±1σ · 68%)</div>
+            <div class="seo-corridor-val">{{ fc.range_1d_low }} — {{ fc.range_1d_high }}</div>
+        </div>
+        <div class="seo-corridor-box">
+            <div class="seo-metric-label">Расширенный на завтра (±2σ · 95%)</div>
+            <div class="seo-corridor-val">{{ fc.range_1d_ext_low }} — {{ fc.range_1d_ext_high }}</div>
+        </div>
+        <div class="seo-corridor-box">
+            <div class="seo-metric-label">Расчётный диапазон на неделю</div>
+            <div class="seo-corridor-val">{{ fc.range_7d_low }} — {{ fc.range_7d_high }}</div>
+        </div>
+        {% if fc.avg_oriented_z is not none %}
+        <div class="seo-corridor-box">
+            <div class="seo-metric-label">Средний Z-score по {{ fc.pairs_checked }} парам</div>
+            <div class="seo-corridor-val {{ 'pos' if fc.avg_oriented_z <= -1.2 else ('neg' if fc.avg_oriented_z >= 1.2 else '') }}">
+                {{ "%+.2f"|format(fc.avg_oriented_z) }}
+                {% if fc.avg_halflife %}<span style="font-size:12px; color:var(--seo-muted);"> (HL ~{{ fc.avg_halflife }}д)</span>{% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if live.sparkline %}
+    {% set sp = live.sparkline %}
+    <div class="seo-chart-box">
+        <div class="seo-chart-caption">
+            <span>Динамика закрытий {{ page.db_ticker }} за последние {{ sp.days }} дн.</span>
+            <span class="seo-mono">Мин: {{ sp.min_label }} · Макс: {{ sp.max_label }}</span>
+        </div>
+        <svg class="seo-sparkline" viewBox="0 0 {{ sp.width }} {{ sp.height }}" preserveAspectRatio="none" role="img" aria-label="График цены {{ page.db_ticker }}">
+            <defs>
+                <linearGradient id="seoAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="{{ '#22d3a6' if sp.trend_up else '#f87171' }}" stop-opacity="0.28"/>
+                    <stop offset="100%" stop-color="{{ '#22d3a6' if sp.trend_up else '#f87171' }}" stop-opacity="0.0"/>
+                </linearGradient>
+            </defs>
+            <polygon points="{{ sp.area_points }}" fill="url(#seoAreaGrad)"/>
+            <polyline points="{{ sp.line_points }}" fill="none" stroke="{{ '#22d3a6' if sp.trend_up else '#f87171' }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </div>
+    {% endif %}
+
+    <p class="seo-disclaimer">
+        Статистическая оценка на базе исторической волатильности ({{ fc.daily_vol_pct }}%/день) и коинтеграционных моделей MEANX.
+        Не является индивидуальной инвестиционной рекомендацией.
+    </p>
+</section>
+{% endif %}
+
+{% if live.pairs %}
+<section class="seo-section">
+    <h2>
+        {% if page.db_ticker %}
+        Коинтегрированные пары с {{ page.ticker }} в MEANX
+        {% else %}
+        Актуальные коинтегрированные пары рынка ({{ live.market|upper }})
+        {% endif %}
+    </h2>
+    <p style="color: var(--seo-muted); font-size: 14px; margin-top: 0;">
+        Расчёт по скользящему окну Z-score (120 дней), тест Энгла–Грейнджера (p ≤ 0.01) и out-of-sample бэктест после комиссий.
+    </p>
+    {% set has_bt = live.pairs | selectattr('backtest_win_rate', 'ne', None) | list | length > 0 %}
+    <div class="seo-table-wrap">
+        <table class="seo-table">
+            <thead>
+                <tr>
+                    <th>Пара</th>
+                    <th>Корреляция</th>
+                    <th>Z-score</th>
+                    <th>Halflife</th>
+                    {% if has_bt %}
+                    <th>Win-rate</th>
+                    <th>Net PnL</th>
+                    {% endif %}
+                    <th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in live.pairs %}
+                <tr>
+                    <td class="seo-mono"><strong>{{ p.ticker_a }} / {{ p.ticker_b }}</strong></td>
+                    <td class="seo-mono">{{ "%.2f"|format(p.corr or 0) }}</td>
+                    <td class="seo-mono {{ 'pos' if (p.z_now or 0) <= -2 else ('neg' if (p.z_now or 0) >= 2 else '') }}">
+                        {{ "%+.2f"|format(p.z_now or 0) }}
+                    </td>
+                    <td class="seo-mono">{{ p.halflife or '—' }} д</td>
+                    {% if has_bt %}
+                    <td class="seo-mono">
+                        {% if p.backtest_win_rate is not none %}{{ "%.0f"|format(p.backtest_win_rate) }}%{% else %}—{% endif %}
+                    </td>
+                    <td class="seo-mono">
+                        {% if p.backtest_avg_net_pnl_pct is not none %}{{ "%+.2f"|format(p.backtest_avg_net_pnl_pct) }}%{% else %}—{% endif %}
+                    </td>
+                    {% endif %}
+                    <td>{{ p.strength or 'Наблюдение' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+<section class="seo-section">
+    <h2>Методика анализа и ключевые факторы</h2>
+    <p style="color: var(--seo-muted); margin-top: 0;">
+        {% if page.asset_name %}
+        При оценке актива <strong>{{ page.asset_name }}</strong> в рамках направления «{{ page.intent_label }}»
+        недостаточно смотреть только на изолированный график цены. Терминал MEANX сравнивает динамику актива с
+        коинтегрированными бумагами того же рынка, измеряет статистическое отклонение спреда (Z-score),
+        оценивает скорость возврата к среднему (halflife) и проверяет устойчивость связи на окнах 60, 120 и 252 дня.
+        {% else %}
+        Разбор направления «<strong>{{ page.h1 }}</strong>» в категории «{{ page.category_label }}» опирается на
+        количественные метрики: корреляцию активов, статистическую коинтеграцию, рыночный режим волатильности и
+        проверку идей на исторических данных с учётом комиссий и фандинга.
+        {% endif %}
+    </p>
+</section>
+
+<section class="seo-cta-banner">
+    <div>
+        <strong style="font-size: 17px; display: block; margin-bottom: 4px;">
+            Смотрите живые сигналы и калькулятор позиций в MEANX
+        </strong>
+        <span style="color: var(--seo-muted); font-size: 14px;">
+            3 дня бесплатного доступа без привязки карты: крипто, акции РФ и США, Z-score алерты и бэктест.
+        </span>
+    </div>
+    <a class="seo-cta-btn" href="/app?market={{ live.market }}">Начать бесплатно →</a>
+</section>
+
+{% if page.faqs %}
+<section class="seo-section">
+    <h2>Частые вопросы</h2>
+    {% for item in page.faqs %}
+    <div class="seo-faq-item">
+        <h3>{{ item.q }}</h3>
+        <p>{{ item.a }}</p>
+    </div>
+    {% endfor %}
+</section>
+{% endif %}
+
+{% if page.keywords %}
+<section class="seo-section">
+    <h2>Связанные темы и запросы кластера ({{ page.keyword_count }})</h2>
+    <div class="seo-chips">
+        {% for kw in page.keywords[:24] %}
+        <span class="seo-chip">{{ kw.q }}</span>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if related %}
+<section class="seo-section">
+    <h2>Смотрите также</h2>
+    <div class="seo-cards-grid">
+        {% for rel in related %}
+        <a class="seo-card" href="/news/{{ rel.category }}/{{ rel.slug }}">
+            <div class="seo-card-title">{{ rel.h1 }}</div>
+            <div class="seo-card-meta">{{ rel.intent_label }} · {{ rel.keyword_count }} тем</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

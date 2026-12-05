@@ -19,6 +19,12 @@ class Settings(BaseSettings):
         if os.name != "nt"
         else "data/long_term_7y/long_term_report.json"
     )
+    seo_db_path: str = (
+        "/opt/seed/seo.db"
+        if os.name != "nt"
+        else "data/seo.db"
+    )
+    seo_published_waves: int = 1
     port: int = 3000
     host: str = "0.0.0.0"
 

@@ -1100,6 +1100,13 @@ function applyTickerLogo(el, base, url) {
     }
 }
 
+const CDN_CRYPTO_ICONS = new Set([
+    'btc', 'eth', 'bnb', 'sol', 'xrp', 'ada', 'doge', 'dot', 'link', 'uni',
+    'atom', 'ltc', 'fil', 'vet', 'algo', 'mana', 'aave', 'grt', 'xtz', 'crv',
+    'snx', 'comp', 'sushi', 'yfi', 'trx', 'xlm', 'bch', 'etc', 'zec', 'neo',
+    'iota', 'zil', 'enj', 'kava', 'sand', 'bat', 'mkr', 'dash', 'eos', 'xmr',
+]);
+
 function loadTickerLogos() {
     document.querySelectorAll('.ticker-logo[data-ticker]').forEach(el => {
         if (el.dataset.logoResolved === '1') return;
@@ -1108,6 +1115,11 @@ function loadTickerLogos() {
         el.dataset.logoResolved = '1';
         if (tickerLogoCache.has(base)) {
             applyTickerLogo(el, base, tickerLogoCache.get(base));
+            return;
+        }
+        if (!CDN_CRYPTO_ICONS.has(base)) {
+            tickerLogoCache.set(base, null);
+            applyTickerLogo(el, base, null);
             return;
         }
         const url = `https://cdnjs.cloudflare.com/ajax/libs/cryptocurrency-icons/0.18.1/svg/color/${base}.svg`;

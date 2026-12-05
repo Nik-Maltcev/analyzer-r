@@ -56,6 +56,7 @@ Thumbs.db
 
 # Database files
 *.db
+!cryptoscope/data/seo.db
 *.db-journal
 *.db-wal
 
@@ -65,6 +66,12 @@ run_daily_update.R
 
 # Large raw research artifacts (regenerable by scripts/, not read by the app)
 cryptoscope/data/**/*_events.csv
+cryptoscope/data/crypto_strategy_audit/raw/
+cryptoscope/data/spot_trend_audit/raw/
+cryptoscope/data/spot_trend_audit/spot_curves.json
+cryptoscope/data/historical_universe/raw/
+cryptoscope/data/intraday_audit/raw/
+cryptoscope/data/autonomous_crypto_search/raw/
 
 # Secrets — never commit environment files (allow examples)
 .env

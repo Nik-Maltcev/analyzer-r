@@ -122,11 +122,12 @@ def compute_market_pairs(
             # A one-year model reacts faster to regime changes on MOEX.
             model_pa = pa[-252:] if market_name == "ru" else pa
             model_pb = pb[-252:] if market_name == "ru" else pb
-            cg = engle_granger(model_pa, model_pb, max_pvalue=COINT_MAX_PVALUE)
+            market_coint_pvalue = COINT_MAX_PVALUE if market_name == "crypto" else 0.05
+            cg = engle_granger(model_pa, model_pb, max_pvalue=market_coint_pvalue)
             if cg["is_coint"]:
-                if market_name in {"crypto", "ru"}:
+                if market_name == "crypto":
                     stability = assess_cointegration_stability(
-                        pa, pb, max_pvalue=COINT_MAX_PVALUE
+                        pa, pb, max_pvalue=0.05
                     )
                 else:
                     # Daily equities need a medium-term confirmation. Requiring
@@ -138,7 +139,7 @@ def compute_market_pairs(
                         minimum_passed=1,
                         require_recent=False,
                         enforce_ratio_stability=False,
-                        max_pvalue=COINT_MAX_PVALUE,
+                        max_pvalue=0.05,
                     )
             else:
                 stability = {
@@ -194,7 +195,7 @@ def compute_market_pairs(
                     taker_fee_pct=fee_pct,
                     funding_rate_8h_pct=funding_pct,
                 )
-                if stability["is_coint_stable"]
+                if cg["is_coint"]
                 else {"n_trades": 0, "validated": False}
             )
             backtest_validated = bool(

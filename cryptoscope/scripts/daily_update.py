@@ -268,11 +268,20 @@ def main() -> int:
 
     total = 0
     if "crypto" in ENABLED_MARKETS:
-        total += update_crypto_market(conn)
+        try:
+            total += update_crypto_market(conn)
+        except Exception as exc:
+            print(f"  [crypto] update failed, continuing with other markets: {exc}")
     if "stocks" in ENABLED_MARKETS:
-        total += update_us_market(conn)
+        try:
+            total += update_us_market(conn)
+        except Exception as exc:
+            print(f"  [stocks] update failed, continuing with other markets: {exc}")
     if "ru" in ENABLED_MARKETS:
-        total += update_ru_market(conn)
+        try:
+            total += update_ru_market(conn)
+        except Exception as exc:
+            print(f"  [ru] update failed, continuing with other markets: {exc}")
     if "br" in ENABLED_MARKETS:
         total += update_brazil_market(conn)
     if "id" in ENABLED_MARKETS:

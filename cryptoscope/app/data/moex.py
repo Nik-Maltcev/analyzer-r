@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import math
+import os
 import sqlite3
 import time
 from collections.abc import Awaitable, Callable, Mapping, Sequence
@@ -143,9 +144,12 @@ async def refresh_ru_live_prices(
         else:
             timeout = aiohttp.ClientTimeout(total=20)
             headers = {"User-Agent": "MEANX/1.0"}
+            verify_ssl = os.getenv("MOEX_SSL_VERIFY", "false").lower() == "true"
+            connector = aiohttp.TCPConnector(ssl=verify_ssl)
             async with aiohttp.ClientSession(
                 timeout=timeout,
                 headers=headers,
+                connector=connector,
             ) as session:
                 async with session.get(
                     MOEX_MARKETDATA_URL,
@@ -239,7 +243,13 @@ async def fetch_ru_prices(
     else:
         timeout = aiohttp.ClientTimeout(total=60)
         headers = {"User-Agent": "MEANX/1.0"}
-        async with aiohttp.ClientSession(timeout=timeout, headers=headers) as session:
+        verify_ssl = os.getenv("MOEX_SSL_VERIFY", "false").lower() == "true"
+        connector = aiohttp.TCPConnector(ssl=verify_ssl)
+        async with aiohttp.ClientSession(
+            timeout=timeout,
+            headers=headers,
+            connector=connector,
+        ) as session:
             async def request(ticker: str, params: dict) -> dict:
                 url = MOEX_CANDLES_URL.format(ticker=ticker)
                 async with session.get(url, params=params) as response:

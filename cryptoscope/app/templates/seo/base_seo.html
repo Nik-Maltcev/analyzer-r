@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070c0f">
+    <title>{% block title %}Аналитика рынков и парный трейдинг — MEANX{% endblock %}</title>
+    <meta name="description" content="{% block description %}Котировки, корреляции, коинтеграция и сигналы парного трейдинга в терминале MEANX.{% endblock %}">
+    {% if canonical_url %}
+    <link rel="canonical" href="{{ canonical_url }}">
+    {% endif %}
+    {% block robots %}<meta name="robots" content="index, follow">{% endblock %}
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="{% block og_title %}MEANX — аналитика рынков{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Сигналы парного трейдинга, Z-score и статистика рынков.{% endblock %}">
+    <link rel="icon" href="/static/img/meanx-mark.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/seo.css?v=20261205-1">
+    {% block structured_data %}{% endblock %}
+</head>
+<body class="seo-body">
+    <header class="seo-header">
+        <div class="seo-header-inner">
+            <a class="seo-brand" href="/">
+                <span class="seo-brand-mark">M</span>
+                <span>MEANX</span>
+            </a>
+            <nav class="seo-nav" aria-label="Разделы новостей и аналитики">
+                <a href="/news">Все разделы</a>
+                <a href="/news/crypto">Криптовалюты</a>
+                <a href="/news/ru">Акции РФ</a>
+                <a href="/news/stocks">Акции США</a>
+                <a href="/news/trading">Трейдинг и скринеры</a>
+            </nav>
+            <a class="seo-cta-btn" href="/app">Открыть терминал →</a>
+        </div>
+    </header>
+
+    <main class="seo-container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="seo-footer">
+        <div class="seo-footer-inner">
+            <span>© MEANX — терминал парного трейдинга и рыночной аналитики. Не является индивидуальной инвестиционной рекомендацией.</span>
+            <span>
+                <a href="/">Главная</a> ·
+                <a href="/news">Новости и аналитика</a> ·
+                <a href="/app">Терминал</a>
+            </span>
+        </div>
+    </footer>
+</body>
+</html>

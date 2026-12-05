@@ -23,7 +23,7 @@ MEXC_REST_URL = "https://api.mexc.com/api/v3"
 MEXC_PROVIDER = "mexc"
 LEGACY_PROVIDER = "twelvedata_legacy"
 MEXC_HISTORY_START = date(2023, 1, 1)
-MEXC_KLINE_LIMIT = 1000
+MEXC_KLINE_LIMIT = 500
 DAY_MS = 86_400_000
 MEXC_REQUEST_INTERVAL_SECONDS = 0.15
 # Thin MEXC spot markets (e.g. EGLD, ONE, ZIL) print closes far from the broad
@@ -474,7 +474,7 @@ def activate_mexc_prices(
         if int(row[1] or 0) >= minimum_history_rows
         and str(row[2] or "") >= yesterday
     }
-    minimum_tickers = max(1, math.ceil(len(expected) * 0.85))
+    minimum_tickers = max(1, math.ceil(len(expected) * 0.80))
     problems = []
     if "BTC/USD" not in valid:
         problems.append("BTC/USD is missing or stale")

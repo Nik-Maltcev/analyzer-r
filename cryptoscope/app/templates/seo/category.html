@@ -1,0 +1,55 @@
+{% extends "seo/base_seo.html" %}
+
+{% block title %}{{ meta.title }}{% endblock %}
+{% block description %}{{ meta.description }}{% endblock %}
+{% block og_title %}{{ meta.title }}{% endblock %}
+{% block og_description %}{{ meta.description }}{% endblock %}
+
+{% block content %}
+<nav class="seo-breadcrumbs" aria-label="Хлебные крошки">
+    <a href="/">Главная</a>
+    <span>/</span>
+    <a href="/news">Новости и аналитика</a>
+    <span>/</span>
+    <span>{{ meta.label }}</span>
+</nav>
+
+<section class="seo-hero">
+    <div class="seo-kicker">{{ meta.label }}</div>
+    <h1>{{ meta.label }}: обзоры, котировки и сигналы</h1>
+    <p class="seo-lead">{{ meta.description }}</p>
+    <div class="seo-chips">
+        {% for c_slug, c_meta in all_categories.items() %}
+        <a class="seo-chip" href="/news/{{ c_slug }}">{{ c_meta.label }}</a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="seo-section">
+    <h2>Материалы раздела ({{ listing.total }})</h2>
+    <div class="seo-cards-grid">
+        {% for item in listing["items"] %}
+        <a class="seo-card" href="/news/{{ item.category }}/{{ item.slug }}">
+            <div class="seo-card-title">{{ item.h1 }}</div>
+            <div class="seo-card-meta">
+                {{ item.intent_label }}
+                {% if item.db_ticker %} · Live-данные {{ item.ticker }}{% endif %}
+                · {{ item.keyword_count }} тем
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+
+    {% if listing.total_pages > 1 %}
+    <nav class="seo-pagination" aria-label="Пагинация">
+        {% if listing.page > 1 %}
+        <a class="seo-page-btn" href="/news/{{ category }}?page={{ listing.page - 1 }}">← Назад</a>
+        {% endif %}
+        <span>Страница {{ listing.page }} из {{ listing.total_pages }}</span>
+        {% if listing.page < listing.total_pages %}
+        <a class="seo-page-btn" href="/news/{{ category }}?page={{ listing.page + 1 }}">Вперёд →</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+</section>
+{% endblock %}

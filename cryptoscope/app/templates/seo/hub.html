@@ -1,0 +1,46 @@
+{% extends "seo/base_seo.html" %}
+
+{% block title %}Аналитика криптовалют, акций и парный трейдинг — MEANX{% endblock %}
+{% block description %}Справочник и живая статистика MEANX: котировки криптовалют и акций РФ/США, коинтеграция, Z-score спреды и разбор рыночных запросов.{% endblock %}
+{% block og_title %}Аналитика рынков и парный трейдинг — MEANX{% endblock %}
+
+{% block content %}
+<section class="seo-hero">
+    <div class="seo-kicker">База знаний и живые данные</div>
+    <h1>Аналитика рынков, котировки и парный трейдинг</h1>
+    <p class="seo-lead">
+        Структурированные обзоры активов и стратегий с привязкой к реальным данным MEANX:
+        коинтеграция, Z-score отклонения, корреляции и исторический бэктест после комиссий.
+    </p>
+    <a class="seo-cta-btn" href="/app">Попробовать терминал 3 дня бесплатно →</a>
+</section>
+
+<section class="seo-section">
+    <h2>Разделы аналитики</h2>
+    <div class="seo-cards-grid">
+        {% for cat in summary.categories %}
+        <a class="seo-card" href="/news/{{ cat.slug }}">
+            <div class="seo-card-title">{{ cat.label }}</div>
+            <div class="seo-card-meta">{{ cat.count }} материалов · {{ cat.description }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+{% if summary.featured_pages %}
+<section class="seo-section">
+    <h2>Популярные разборы и активы</h2>
+    <div class="seo-cards-grid">
+        {% for item in summary.featured_pages %}
+        <a class="seo-card" href="/news/{{ item.category }}/{{ item.slug }}">
+            <div class="seo-card-title">{{ item.h1 }}</div>
+            <div class="seo-card-meta">
+                {{ item.category_label }} · {{ item.intent_label }}
+                {% if item.db_ticker %} · Live-данные{% endif %}
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}
