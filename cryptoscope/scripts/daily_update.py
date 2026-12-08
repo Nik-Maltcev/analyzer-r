@@ -298,8 +298,7 @@ def main() -> int:
         asyncio.run(sync_all_scanner_states(DB_PATH, ENABLED_MARKETS))
         print("Scanner signal history updated")
     except Exception as exc:
-        print(f"Scanner signal history update failed: {exc}")
-        return 1
+        print(f"Scanner signal history update failed (continuing): {exc}")
 
     if "crypto" in ENABLED_MARKETS:
         try:
@@ -308,8 +307,7 @@ def main() -> int:
             )
             print(f"Market regime snapshots: {regime_result}")
         except Exception as exc:
-            print(f"Market regime snapshot update failed: {exc}")
-            return 1
+            print(f"Market regime snapshot update failed (continuing): {exc}")
 
         if os.getenv("TS_MOMENTUM_FORWARD_ENABLED", "true").lower() == "true":
             try:
