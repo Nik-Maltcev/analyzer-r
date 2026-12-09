@@ -10,6 +10,12 @@
     <meta property="og:title" content="{{ product.name }} — аналитика рыночных расхождений">
     <meta property="og:description" content="Сигналы, сканеры и сопровождение парных позиций в одном терминале.">
     <meta property="og:type" content="website">
+    <meta property="og:image" content="https://meanx.pro/static/img/og-meanx.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://meanx.pro/">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://meanx.pro/#organization","name":"MEANX","alternateName":"MEANX Pairs Trading Terminal","url":"https://meanx.pro/","logo":"https://meanx.pro/static/img/og-meanx.png","email":"auth@meanx.pro","sameAs":["https://t.me/meanx_trade"]}</script>
     <title>{{ product.name }} — сигналы парного трейдинга</title>
     <link rel="icon" href="/static/img/meanx-mark.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,6 +37,7 @@
             <a href="#markets">Рынки</a>
             <a href="#pricing">Тарифы</a>
             <a href="/news">Новости</a>
+            <a href="/blog">Гайды</a>
         </nav>
         <div class="landing-nav-actions">
             {% if product.supported_locales|length > 1 %}

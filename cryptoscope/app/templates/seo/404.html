@@ -1,0 +1,19 @@
+{% extends "seo/base_seo.html" %}
+
+{% block title %}Страница не найдена (404) — MEANX{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, follow">{% endblock %}
+
+{% block content %}
+<section class="seo-hero" style="text-align:center; padding:52px 24px;">
+    <div class="seo-kicker">Ошибка 404</div>
+    <h1>Страница не найдена</h1>
+    <p class="seo-lead" style="margin:0 auto 24px;">
+        Возможно, ссылка устарела или актив перенесён в другой раздел. Выберите нужный раздел аналитики или откройте терминал.
+    </p>
+    <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:12px;">
+        <a class="seo-cta-btn" href="/news">Каталог аналитики →</a>
+        <a class="seo-page-btn" href="/blog">Гайды и сравнения</a>
+        <a class="seo-page-btn" href="/app">Открыть терминал</a>
+    </div>
+</section>
+{% endblock %}

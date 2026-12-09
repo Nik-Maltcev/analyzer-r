@@ -208,3 +208,81 @@ def test_dynamic_forecast_and_sparkline_from_market_db(tmp_path: Path, monkeypat
         set_db_path(prev_db)
         get_settings.cache_clear()
         clear_seo_cache()
+
+
+def test_aio_llms_txt_blog_indexnow_and_anti_duplicate():
+    from difflib import SequenceMatcher
+
+    from app.core.seo_blog import list_blog_posts
+    from app.core.seo_content import build_rich_page_content
+
+    client = TestClient(app)
+
+    # /llms.txt
+    r_llms = client.get("/llms.txt")
+    assert r_llms.status_code == 200
+    assert "# MEANX" in r_llms.text
+    assert "/sitemap.xml" in r_llms.text
+    assert "/blog/" in r_llms.text
+
+    # AI crawlers explicitly allowed in /robots.txt
+    r_robots = client.get("/robots.txt")
+    assert r_robots.status_code == 200
+    for bot in ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "PerplexityBot", "Bingbot"):
+        assert f"User-agent: {bot}" in r_robots.text
+
+    # IndexNow key endpoint
+    key = get_settings().seo_indexnow_key
+    r_key = client.get(f"/{key}.txt")
+    assert r_key.status_code == 200
+    assert r_key.text.strip() == key
+    assert client.get("/wrong-indexnow-key.txt").status_code == 404
+
+    # BOFU Editorial blog + HTML tables + Organization JSON-LD + og:image
+    r_blog = client.get("/blog")
+    assert r_blog.status_code == 200
+    assert 'og:image' in r_blog.text
+    assert '"@type": "Organization"' in r_blog.text
+
+    posts = list_blog_posts()
+    assert len(posts) >= 6
+    for post in posts:
+        r_post = client.get(f"/blog/{post['slug']}")
+        assert r_post.status_code == 200
+        assert "<table" in r_post.text
+        assert '"@type": "Article"' in r_post.text
+
+    # Custom HTML 404 on unknown web route
+    r_404 = client.get("/non-existent-page-xyz", headers={"accept": "text/html"})
+    assert r_404.status_code == 404
+    assert "Страница не найдена" in r_404.text
+
+    # Anti-duplicate check: sibling intents of the same asset must differ significantly (<65% similarity)
+    c_quotes = build_rich_page_content(
+        {"category": "crypto", "intent_slug": "quotes", "asset_name": "Bitcoin (BTC)", "slug": "btc-quotes", "ticker": "BTC"},
+        {},
+    )
+    c_forecast = build_rich_page_content(
+        {"category": "crypto", "intent_slug": "forecast", "asset_name": "Bitcoin (BTC)", "slug": "btc-forecast", "ticker": "BTC"},
+        {},
+    )
+    c_buy = build_rich_page_content(
+        {"category": "crypto", "intent_slug": "buy", "asset_name": "Bitcoin (BTC)", "slug": "btc-buy", "ticker": "BTC"},
+        {},
+    )
+
+    def _flatten(c: dict) -> str:
+        return " ".join([
+            c["section_title"],
+            c["thesis"],
+            c["field_tip"],
+            " ".join(c["steps"]),
+            " ".join(" ".join(r) for r in c["table_rows"]),
+            c["extra_faq"]["q"],
+            c["extra_faq"]["a"],
+        ])
+
+    sim_qf = SequenceMatcher(None, _flatten(c_quotes), _flatten(c_forecast)).ratio()
+    sim_qb = SequenceMatcher(None, _flatten(c_quotes), _flatten(c_buy)).ratio()
+    assert sim_qf < 0.65, f"Too similar: quotes vs forecast = {sim_qf:.2f}"
+    assert sim_qb < 0.65, f"Too similar: quotes vs buy = {sim_qb:.2f}"

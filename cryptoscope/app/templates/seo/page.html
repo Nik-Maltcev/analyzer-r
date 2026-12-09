@@ -196,21 +196,65 @@
 </section>
 {% endif %}
 
+{% if rich %}
 <section class="seo-section">
-    <h2>Методика анализа и ключевые факторы</h2>
-    <p style="color: var(--seo-muted); margin-top: 0;">
-        {% if page.asset_name %}
-        При оценке актива <strong>{{ page.asset_name }}</strong> в рамках направления «{{ page.intent_label }}»
-        недостаточно смотреть только на изолированный график цены. Терминал MEANX сравнивает динамику актива с
-        коинтегрированными бумагами того же рынка, измеряет статистическое отклонение спреда (Z-score),
-        оценивает скорость возврата к среднему (halflife) и проверяет устойчивость связи на окнах 60, 120 и 252 дня.
-        {% else %}
-        Разбор направления «<strong>{{ page.h1 }}</strong>» в категории «{{ page.category_label }}» опирается на
-        количественные метрики: корреляцию активов, статистическую коинтеграцию, рыночный режим волатильности и
-        проверку идей на исторических данных с учётом комиссий и фандинга.
-        {% endif %}
-    </p>
+    <h2>{{ rich.section_title }}</h2>
+    <p style="color: var(--seo-muted); margin-top: 0;">{{ rich.thesis }}</p>
+
+    <h3 style="font-size: 16px; margin: 18px 0 10px;">{{ rich.table_title }}</h3>
+    <div class="seo-table-wrap">
+        <table class="seo-table">
+            <thead>
+                <tr>
+                    {% for h in rich.table_headers %}
+                    <th>{{ h }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rich.table_rows %}
+                <tr>
+                    {% for cell in row %}
+                    <td style="white-space:normal;">{% if loop.first %}<strong>{{ cell }}</strong>{% else %}{{ cell }}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h3 style="font-size: 16px; margin: 20px 0 8px;">Пошаговый алгоритм проверки</h3>
+    <ol class="seo-steps-list">
+        {% for step in rich.steps %}
+        <li>{{ step }}</li>
+        {% endfor %}
+    </ol>
+
+    <div class="seo-tip-box">
+        <strong>Практический совет MEANX:</strong> {{ rich.field_tip }}
+    </div>
+
+    <div class="seo-copy-row">
+        <code class="seo-copy-preview" id="seo-copy-src">{{ rich.copy_text }}</code>
+        <button type="button" class="seo-copy-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('seo-copy-src').textContent).then(()=>{this.textContent='Скопировано ✓';setTimeout(()=>{this.textContent='{{ rich.copy_label }}';},1800)})">{{ rich.copy_label }}</button>
+    </div>
 </section>
+{% endif %}
+
+{% if recommended_blog %}
+<section class="seo-section">
+    <h2>Глубокие разборы и сравнения</h2>
+    <div class="seo-cards-grid">
+        {% for post in recommended_blog %}
+        <a class="seo-card" href="/blog/{{ post.slug }}">
+            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ post.kicker }} · {{ post.read_minutes }} мин</div>
+            <div class="seo-card-title">{{ post.title }}</div>
+            <div class="seo-card-meta">{{ post.meta_desc }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 
 <section class="seo-cta-banner">
     <div>

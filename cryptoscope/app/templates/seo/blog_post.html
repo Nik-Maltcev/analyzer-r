@@ -1,0 +1,122 @@
+{% extends "seo/base_seo.html" %}
+
+{% block title %}{{ post.title }} | MEANX{% endblock %}
+{% block description %}{{ post.meta_desc }}{% endblock %}
+{% block og_title %}{{ post.title }}{% endblock %}
+{% block og_description %}{{ post.meta_desc }}{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">{{ breadcrumbs_ld|safe }}</script>
+<script type="application/ld+json">{{ article_ld|safe }}</script>
+{% if faq_ld %}
+<script type="application/ld+json">{{ faq_ld|safe }}</script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<nav class="seo-breadcrumbs" aria-label="Хлебные крошки">
+    <a href="/">Главная</a>
+    <span>/</span>
+    <a href="/blog">Гайды и сравнения</a>
+    <span>/</span>
+    <span>{{ post.title }}</span>
+</nav>
+
+<section class="seo-hero">
+    <div class="seo-kicker">{{ post.kicker }} · {{ post.read_minutes }} мин · Обновлено {{ post.updated_at }}</div>
+    <h1>{{ post.title }}</h1>
+    <p class="seo-lead">{{ post.lead }}</p>
+    <div class="seo-chips">
+        <a class="seo-chip" href="#comparison">Таблица сравнения</a>
+        {% for sec in post.sections %}
+        <a class="seo-chip" href="#{{ sec.id }}">{{ sec.heading }}</a>
+        {% endfor %}
+        {% if post.faqs %}
+        <a class="seo-chip" href="#faq">Частые вопросы</a>
+        {% endif %}
+    </div>
+</section>
+
+{% if post.comparison_table %}
+<section class="seo-section" id="comparison">
+    <h2>{{ post.comparison_table.caption }}</h2>
+    <div class="seo-table-wrap">
+        <table class="seo-table">
+            <thead>
+                <tr>
+                    {% for h in post.comparison_table.headers %}
+                    <th>{{ h }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in post.comparison_table.rows %}
+                <tr>
+                    {% for cell in row %}
+                    <td style="white-space:normal;">{% if loop.first %}<strong>{{ cell }}</strong>{% else %}{{ cell }}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+{% for sec in post.sections %}
+<section class="seo-section" id="{{ sec.id }}">
+    <h2>{{ sec.heading }}</h2>
+    {% for para in sec.paragraphs %}
+    <p style="color:var(--seo-muted); margin-top:0;">{{ para }}</p>
+    {% endfor %}
+</section>
+{% endfor %}
+
+<section class="seo-cta-banner">
+    <div>
+        <strong style="font-size:17px; display:block; margin-bottom:4px;">Проверьте коинтеграцию и Z-score на реальных данных</strong>
+        <span style="color:var(--seo-muted); font-size:14px;">3 дня бесплатного доступа в MEANX без привязки карты: 84 монеты + 48 акций Мосбиржи.</span>
+    </div>
+    <a class="seo-cta-btn" href="/app">Открыть терминал →</a>
+</section>
+
+{% if post.faqs %}
+<section class="seo-section" id="faq">
+    <h2>Частые вопросы</h2>
+    {% for item in post.faqs %}
+    <div class="seo-faq-item">
+        <h3>{{ item.q }}</h3>
+        <p>{{ item.a }}</p>
+    </div>
+    {% endfor %}
+</section>
+{% endif %}
+
+{% if related_links %}
+<section class="seo-section">
+    <h2>Живые данные и прогнозы по теме</h2>
+    <div class="seo-cards-grid">
+        {% for link in related_links %}
+        <a class="seo-card" href="{{ link.href }}">
+            <div class="seo-card-title">{{ link.title }}</div>
+            <div class="seo-card-meta">{{ link.meta }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if other_posts %}
+<section class="seo-section">
+    <h2>Другие гайды MEANX</h2>
+    <div class="seo-cards-grid">
+        {% for op in other_posts %}
+        <a class="seo-card" href="/blog/{{ op.slug }}">
+            <div class="seo-card-title">{{ op.title }}</div>
+            <div class="seo-card-meta">{{ op.kicker }} · {{ op.read_minutes }} мин</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

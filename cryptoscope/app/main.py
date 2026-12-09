@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager, suppress
 from fastapi import FastAPI, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.access import get_access_state, is_admin_user
 from app.api.auth import router as auth_router
@@ -220,6 +221,20 @@ app.include_router(long_term_router)
 app.include_router(forward_confirmation_router)
 app.include_router(live_momentum_router)
 app.include_router(seo_router)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def custom_http_exception_handler(request: Request, exc: StarletteHTTPException):
+    if exc.status_code == 404 and not request.url.path.startswith(("/api/", "/tab/")):
+        accept = request.headers.get("accept", "")
+        if "text/html" in accept or "*/*" in accept or not accept:
+            return templates.TemplateResponse(
+                request,
+                "seo/404.html",
+                {"request": request},
+                status_code=404,
+            )
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
 
 
 async def _get_dashboard_context(market: str = "crypto"):

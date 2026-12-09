@@ -25,6 +25,7 @@ class Settings(BaseSettings):
         else "data/seo.db"
     )
     seo_published_waves: int = 1
+    seo_indexnow_key: str = "7b4e9c1a2f8d4053a6e1c9b2d3f4a508"
     port: int = 3000
     host: str = "0.0.0.0"
 

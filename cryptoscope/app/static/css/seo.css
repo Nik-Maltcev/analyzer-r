@@ -394,6 +394,59 @@ a:hover { text-decoration: underline; }
   color: var(--seo-muted);
 }
 
+.seo-steps-list {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  color: var(--seo-muted);
+  font-size: 14px;
+}
+.seo-steps-list li { margin-bottom: 6px; }
+
+.seo-tip-box {
+  background: rgba(34, 211, 166, 0.08);
+  border-left: 3px solid var(--seo-accent);
+  border-radius: 0 10px 10px 0;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: var(--seo-text);
+  margin-bottom: 16px;
+}
+
+.seo-copy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--seo-surface-2);
+  border: 1px solid var(--seo-border);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.seo-copy-preview {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--seo-muted);
+  word-break: break-word;
+  flex: 1 1 280px;
+}
+
+.seo-copy-btn {
+  background: transparent;
+  border: 1px solid var(--seo-accent);
+  color: var(--seo-accent);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.seo-copy-btn:hover {
+  background: var(--seo-accent-dim);
+}
+
 @media (max-width: 720px) {
   .seo-nav { display: none; }
   .seo-hero { padding: 20px; }

@@ -1,0 +1,36 @@
+{% extends "seo/base_seo.html" %}
+
+{% block title %}Гайды и сравнения по парному трейдингу — MEANX{% endblock %}
+{% block description %}Экспертные статьи MEANX: сравнения инструментов (TradingView, Excel, скринеры), коинтеграция против корреляции, Z-score, Мосбиржа и статистический арбитраж криптовалют.{% endblock %}
+{% block og_title %}Гайды и сравнения по парному трейдингу — MEANX{% endblock %}
+
+{% block content %}
+<nav class="seo-breadcrumbs" aria-label="Хлебные крошки">
+    <a href="/">Главная</a>
+    <span>/</span>
+    <span>Гайды и сравнения</span>
+</nav>
+
+<section class="seo-hero">
+    <div class="seo-kicker">Редакционные материалы · BOFU & Методология</div>
+    <h1>Гайды и сравнения по парному трейдингу</h1>
+    <p class="seo-lead">
+        Практические разборы с таблицами сравнения, реальными формулами коинтеграции и Z-score,
+        спецификой Мосбиржи и честным учётом комиссий и фандинга.
+    </p>
+    <a class="seo-cta-btn" href="/app">Попробовать MEANX 3 дня бесплатно →</a>
+</section>
+
+<section class="seo-section">
+    <h2>Все статьи ({{ posts|length }})</h2>
+    <div class="seo-cards-grid">
+        {% for post in posts %}
+        <a class="seo-card" href="/blog/{{ post.slug }}">
+            <div class="seo-card-meta" style="margin-bottom:6px; color:var(--seo-accent);">{{ post.kicker }} · {{ post.read_minutes }} мин</div>
+            <div class="seo-card-title">{{ post.title }}</div>
+            <div class="seo-card-meta">{{ post.meta_desc }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -27,6 +27,21 @@
     </div>
 </section>
 
+{% if blog_posts %}
+<section class="seo-section">
+    <h2>Гайды и сравнения инструментов</h2>
+    <div class="seo-cards-grid">
+        {% for post in blog_posts %}
+        <a class="seo-card" href="/blog/{{ post.slug }}">
+            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ post.kicker }}</div>
+            <div class="seo-card-title">{{ post.title }}</div>
+            <div class="seo-card-meta">{{ post.meta_desc }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
 {% if summary.featured_pages %}
 <section class="seo-section">
     <h2>Популярные разборы и активы</h2>
