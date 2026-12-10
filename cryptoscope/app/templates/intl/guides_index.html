@@ -1,0 +1,30 @@
+{% extends "intl/base_intl.html" %}
+
+{% block title %}{{ ui.guides_h1 }} — MEANX{% endblock %}
+{% block description %}{{ ui.guides_lead }}{% endblock %}
+
+{% block content %}
+<nav class="seo-breadcrumbs" aria-label="Breadcrumb">
+    <a href="/{{ locale }}/">{{ ui.nav_home }}</a>
+    <span>/</span>
+    <span>{{ ui.nav_guides }}</span>
+</nav>
+
+<section class="seo-hero">
+    <div class="seo-kicker">{{ ui.hero_kicker }}</div>
+    <h1>{{ ui.guides_h1 }}</h1>
+    <p class="seo-lead">{{ ui.guides_lead }}</p>
+</section>
+
+<section class="seo-section">
+    <div class="seo-cards-grid">
+        {% for g in guides %}
+        <a class="seo-card" href="/{{ locale }}/guides/{{ g.slug }}">
+            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ g.kicker }} · {{ g.read_minutes }} min</div>
+            <div class="seo-card-title">{{ g.title }}</div>
+            <div class="seo-card-meta">{{ g.meta_desc }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

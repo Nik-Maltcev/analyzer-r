@@ -29,6 +29,7 @@ from app.api.public_content import router as public_content_router
 from app.api.public_extension import router as public_extension_router
 from app.api.scanners import router as scanners_router
 from app.api.seo import router as seo_router
+from app.api.seo_intl import router as seo_intl_router
 from app.api.short_term import router as short_term_router
 from app.api.signals import router as signals_router
 from app.api.ui_routes import router as ui_router
@@ -221,6 +222,7 @@ app.include_router(long_term_router)
 app.include_router(forward_confirmation_router)
 app.include_router(live_momentum_router)
 app.include_router(seo_router)
+app.include_router(seo_intl_router)
 
 
 @app.exception_handler(StarletteHTTPException)

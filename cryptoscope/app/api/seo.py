@@ -82,6 +82,11 @@ async def robots_txt(request: Request):
         "Allow: /",
         "Allow: /news/",
         "Allow: /blog/",
+        "Allow: /en/",
+        "Allow: /es/",
+        "Allow: /de/",
+        "Allow: /fr/",
+        "Allow: /pt-br/",
         "Allow: /llms.txt",
         "Disallow: /app",
         "Disallow: /api/",
@@ -94,6 +99,11 @@ async def robots_txt(request: Request):
             "Allow: /",
             "Allow: /news/",
             "Allow: /blog/",
+            "Allow: /en/",
+            "Allow: /es/",
+            "Allow: /de/",
+            "Allow: /fr/",
+            "Allow: /pt-br/",
             "Allow: /llms.txt",
             "Disallow: /app",
             "Disallow: /api/",
@@ -128,7 +138,11 @@ async def llms_txt(request: Request):
 - **Paid plans:** Monthly and annual subscriptions via PayAnyWay (RUB cards) and PayPal (USD).
 
 ## Key Sections
-- [Home & Pricing]({base}/)
+- [Home & Pricing (RU)]({base}/)
+- [International Quant Lab (EN)]({base}/en/)
+- [Español (ES)]({base}/es/) | [Deutsch (DE)]({base}/de/) | [Français (FR)]({base}/fr/) | [Português BR (PT-BR)]({base}/pt-br/)
+- [English Quant Correlation & Backtest Lab]({base}/en/lab)
+- [English Quant Guides & Comparisons]({base}/en/guides)
 - [Interactive Terminal]({base}/app)
 - [Market Analytics & Live Forecasts Hub]({base}/news)
 - [Crypto Analytics]({base}/news/crypto)
@@ -159,6 +173,10 @@ async def sitemap_index(request: Request):
     for idx in range(1, chunks + 1):
         entries.append(
             f"  <sitemap><loc>{xml_escape(base)}/sitemap-seo-{idx}.xml</loc></sitemap>"
+        )
+    for loc in ("en", "es", "de", "fr", "pt-br"):
+        entries.append(
+            f"  <sitemap><loc>{xml_escape(base)}/sitemap-intl-{loc}.xml</loc></sitemap>"
         )
 
     xml = (

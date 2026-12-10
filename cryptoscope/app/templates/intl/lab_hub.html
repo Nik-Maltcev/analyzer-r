@@ -1,0 +1,61 @@
+{% extends "intl/base_intl.html" %}
+
+{% block title %}{{ ui.lab_hub_title }} — MEANX{% endblock %}
+{% block description %}{{ ui.lab_hub_desc }}{% endblock %}
+
+{% block content %}
+<nav class="seo-breadcrumbs" aria-label="Breadcrumb">
+    <a href="/{{ locale }}/">{{ ui.nav_home }}</a>
+    <span>/</span>
+    <span>{{ ui.nav_lab }}</span>
+</nav>
+
+<section class="seo-hero">
+    <div class="seo-kicker">{{ ui.hero_kicker }}</div>
+    <h1>{{ ui.lab_hub_title }}</h1>
+    <p class="seo-lead">{{ ui.lab_hub_desc }}</p>
+</section>
+
+{% if top_pairs %}
+<section class="seo-section">
+    <h2>{{ ui.sec_pairs }} ({{ top_pairs|length }})</h2>
+    <div class="seo-chips">
+        {% for p in top_pairs %}
+        <a class="seo-chip seo-mono" href="/{{ locale }}/lab/pair/{{ p.pair_slug }}">
+            {{ p.a_short }}/{{ p.b_short }} (Z {{ "%+.1f"|format(p.z_now or 0) }})
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="seo-section">
+    <h2>{{ ui.sec_crypto }} ({{ crypto_list|length }})</h2>
+    <div class="seo-chips">
+        {% for a in crypto_list %}
+        <a class="seo-chip" href="/{{ locale }}/lab/crypto/{{ a.slug }}">{{ a.ticker }} · {{ a.name }}</a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="seo-section">
+    <h2>{{ ui.sec_stocks }} ({{ stock_list|length }})</h2>
+    <div class="seo-chips">
+        {% for a in stock_list %}
+        <a class="seo-chip" href="/{{ locale }}/lab/stocks/{{ a.slug }}">{{ a.ticker }} · {{ a.name }}</a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="seo-section">
+    <h2>{{ ui.sec_guides }}</h2>
+    <div class="seo-cards-grid">
+        {% for g in guides %}
+        <a class="seo-card" href="/{{ locale }}/guides/{{ g.slug }}">
+            <div class="seo-card-title">{{ g.title }}</div>
+            <div class="seo-card-meta">{{ g.kicker }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

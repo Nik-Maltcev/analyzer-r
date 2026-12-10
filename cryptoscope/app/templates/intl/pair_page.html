@@ -1,0 +1,85 @@
+{% extends "intl/base_intl.html" %}
+
+{% block title %}{{ h1 }} | MEANX{% endblock %}
+{% block description %}{{ meta_desc }}{% endblock %}
+{% block og_title %}{{ h1 }} | MEANX{% endblock %}
+{% block og_description %}{{ meta_desc }}{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">{{ breadcrumbs_ld|safe }}</script>
+<script type="application/ld+json">{{ article_ld|safe }}</script>
+<script type="application/ld+json">{{ faq_ld|safe }}</script>
+{% endblock %}
+
+{% block content %}
+<nav class="seo-breadcrumbs" aria-label="Breadcrumb">
+    <a href="/{{ locale }}/">{{ ui.nav_home }}</a>
+    <span>/</span>
+    <a href="/{{ locale }}/lab">{{ ui.nav_lab }}</a>
+    <span>/</span>
+    <span>{{ pair.a_short }} / {{ pair.b_short }}</span>
+</nav>
+
+<section class="seo-hero">
+    <div class="seo-kicker">{{ pair.market|upper }} · {{ ui.stat_updated }} {{ date_modified }}</div>
+    <h1>{{ h1 }}</h1>
+    <p class="seo-lead">{{ meta_desc }}</p>
+    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <a class="seo-cta-btn" href="/app">{{ ui.cta_trial }} →</a>
+        <a class="seo-page-btn" href="/{{ locale }}/lab/{{ pair.market }}/{{ pair.a_slug }}">{{ pair.a_short }} Lab</a>
+        <a class="seo-page-btn" href="/{{ locale }}/lab/{{ pair.market }}/{{ pair.b_slug }}">{{ pair.b_short }} Lab</a>
+    </div>
+</section>
+
+<section class="seo-metrics-grid">
+    <div class="seo-metric-card">
+        <div class="seo-metric-label">{{ ui.col_corr }}</div>
+        <div class="seo-metric-value">{% if pair.corr is not none %}{{ "%.3f"|format(pair.corr) }}{% else %}—{% endif %}</div>
+    </div>
+    <div class="seo-metric-card">
+        <div class="seo-metric-label">{{ ui.col_z }}</div>
+        <div class="seo-metric-value {{ 'pos' if (pair.z_now or 0) <= -2 else ('neg' if (pair.z_now or 0) >= 2 else '') }}">
+            {% if pair.z_now is not none %}{{ "%+.2f"|format(pair.z_now) }}{% else %}—{% endif %}
+        </div>
+    </div>
+    <div class="seo-metric-card">
+        <div class="seo-metric-label">{{ ui.col_pvalue }}</div>
+        <div class="seo-metric-value">{% if pair.coint_pvalue is not none %}{{ "%.4f"|format(pair.coint_pvalue) }}{% else %}—{% endif %}</div>
+    </div>
+    <div class="seo-metric-card">
+        <div class="seo-metric-label">{{ ui.col_hl }}</div>
+        <div class="seo-metric-value">{% if pair.halflife %}{{ pair.halflife }}{{ ui.days_short }}{% else %}—{% endif %}</div>
+    </div>
+    <div class="seo-metric-card">
+        <div class="seo-metric-label">{{ ui.col_hedge }}</div>
+        <div class="seo-metric-value">{% if pair.hedge_ratio is not none %}{{ "%.3f"|format(pair.hedge_ratio) }}{% else %}—{% endif %}</div>
+    </div>
+    <div class="seo-metric-card">
+        <div class="seo-metric-label">{{ ui.col_wr }} / {{ ui.col_pnl }}</div>
+        <div class="seo-metric-value" style="font-size:16px;">
+            {% if pair.backtest_win_rate is not none %}{{ "%.0f"|format(pair.backtest_win_rate) }}%{% else %}—{% endif %}
+            /
+            {% if pair.backtest_avg_net_pnl_pct is not none %}{{ "%+.2f"|format(pair.backtest_avg_net_pnl_pct) }}%{% else %}—{% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="seo-section">
+    <h2>{{ ui.copy_btn }}</h2>
+    <div class="seo-copy-row">
+        <code class="seo-copy-preview" id="pair-copy-src">{{ copy_text }}</code>
+        <button type="button" class="seo-copy-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('pair-copy-src').textContent).then(()=>{this.textContent='{{ ui.copied_btn }}';setTimeout(()=>{this.textContent='{{ ui.copy_btn }}';},1800)})">{{ ui.copy_btn }}</button>
+    </div>
+    <p class="seo-disclaimer" style="margin-top:12px;">{{ ui.disclaimer }}</p>
+</section>
+
+<section class="seo-section">
+    <h2>{{ ui.faq_title }}</h2>
+    {% for item in faqs %}
+    <div class="seo-faq-item">
+        <h3>{{ item.q }}</h3>
+        <p>{{ item.a }}</p>
+    </div>
+    {% endfor %}
+</section>
+{% endblock %}

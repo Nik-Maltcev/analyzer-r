@@ -17,6 +17,9 @@ from app.config import get_settings  # noqa: E402
 from app.core.seo import get_sitemap_chunk, get_sitemap_chunk_count  # noqa: E402
 from app.core.seo_blog import list_blog_posts  # noqa: E402
 from app.core.seo_clustering import CATEGORY_META  # noqa: E402
+from app.core.seo_intl_guides import list_intl_guides  # noqa: E402
+from app.core.seo_intl_i18n import INTL_LOCALES  # noqa: E402
+from app.api.seo_intl import CRYPTO_CATALOG, STOCK_CATALOG  # noqa: E402
 
 
 def collect_urls(base_url: str, published_waves: int) -> list[str]:
@@ -30,6 +33,14 @@ def collect_urls(base_url: str, published_waves: int) -> list[str]:
         urls.append(f"{base}/news/{cat}")
     for post in list_blog_posts():
         urls.append(f"{base}/blog/{post['slug']}")
+    for loc in INTL_LOCALES:
+        urls.extend([f"{base}/{loc}/", f"{base}/{loc}/lab", f"{base}/{loc}/guides"])
+        for g in list_intl_guides(loc):
+            urls.append(f"{base}/{loc}/guides/{g['slug']}")
+        for slug in CRYPTO_CATALOG:
+            urls.append(f"{base}/{loc}/lab/crypto/{slug}")
+        for slug in STOCK_CATALOG:
+            urls.append(f"{base}/{loc}/lab/stocks/{slug}")
     chunks = get_sitemap_chunk_count(published_waves, chunk_size=1000)
     for idx in range(1, chunks + 1):
         for row in get_sitemap_chunk(idx, published_waves, chunk_size=1000):

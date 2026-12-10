@@ -1,0 +1,106 @@
+{% extends "intl/base_intl.html" %}
+
+{% block title %}{{ guide.title }} | MEANX{% endblock %}
+{% block description %}{{ guide.meta_desc }}{% endblock %}
+{% block og_title %}{{ guide.title }} | MEANX{% endblock %}
+{% block og_description %}{{ guide.meta_desc }}{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">{{ breadcrumbs_ld|safe }}</script>
+<script type="application/ld+json">{{ article_ld|safe }}</script>
+{% if faq_ld %}<script type="application/ld+json">{{ faq_ld|safe }}</script>{% endif %}
+{% endblock %}
+
+{% block content %}
+<nav class="seo-breadcrumbs" aria-label="Breadcrumb">
+    <a href="/{{ locale }}/">{{ ui.nav_home }}</a>
+    <span>/</span>
+    <a href="/{{ locale }}/guides">{{ ui.nav_guides }}</a>
+    <span>/</span>
+    <span>{{ guide.title }}</span>
+</nav>
+
+<section class="seo-hero">
+    <div class="seo-kicker">{{ guide.kicker }} · {{ guide.read_minutes }} min · {{ guide.updated_at }}</div>
+    <h1>{{ guide.title }}</h1>
+    <p class="seo-lead">{{ guide.lead }}</p>
+    <div class="seo-chips">
+        <a class="seo-chip" href="#comparison">{{ ui.toc_table }}</a>
+        {% for sec in guide.sections %}
+        <a class="seo-chip" href="#{{ sec.id }}">{{ sec.heading }}</a>
+        {% endfor %}
+        {% if guide.faqs %}
+        <a class="seo-chip" href="#faq">{{ ui.toc_faq }}</a>
+        {% endif %}
+    </div>
+</section>
+
+{% if guide.table %}
+<section class="seo-section" id="comparison">
+    <h2>{{ guide.table.caption }}</h2>
+    <div class="seo-table-wrap">
+        <table class="seo-table">
+            <thead>
+                <tr>
+                    {% for h in guide.table.headers %}
+                    <th>{{ h }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in guide.table.rows %}
+                <tr>
+                    {% for cell in row %}
+                    <td style="white-space:normal;">{% if loop.first %}<strong>{{ cell }}</strong>{% else %}{{ cell }}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+{% for sec in guide.sections %}
+<section class="seo-section" id="{{ sec.id }}">
+    <h2>{{ sec.heading }}</h2>
+    {% for para in sec.paragraphs %}
+    <p style="color:var(--seo-muted); margin-top:0;">{{ para }}</p>
+    {% endfor %}
+</section>
+{% endfor %}
+
+<section class="seo-cta-banner">
+    <div>
+        <strong style="font-size:17px; display:block; margin-bottom:4px;">{{ ui.cta_trial }}</strong>
+        <span style="color:var(--seo-muted); font-size:14px;">{{ ui.cta_note }}</span>
+    </div>
+    <a class="seo-cta-btn" href="/app">{{ ui.cta_terminal }} →</a>
+</section>
+
+{% if guide.faqs %}
+<section class="seo-section" id="faq">
+    <h2>{{ ui.faq_title }}</h2>
+    {% for item in guide.faqs %}
+    <div class="seo-faq-item">
+        <h3>{{ item.q }}</h3>
+        <p>{{ item.a }}</p>
+    </div>
+    {% endfor %}
+</section>
+{% endif %}
+
+{% if related_links %}
+<section class="seo-section">
+    <h2>{{ ui.related_title }}</h2>
+    <div class="seo-cards-grid">
+        {% for link in related_links %}
+        <a class="seo-card" href="{{ link.href }}">
+            <div class="seo-card-title">{{ link.title }}</div>
+            <div class="seo-card-meta">{{ link.meta }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

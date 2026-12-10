@@ -1,0 +1,190 @@
+{% extends "intl/base_intl.html" %}
+
+{% block title %}{{ h1 }} | MEANX{% endblock %}
+{% block description %}{{ meta_desc }}{% endblock %}
+{% block og_title %}{{ h1 }} | MEANX{% endblock %}
+{% block og_description %}{{ meta_desc }}{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">{{ breadcrumbs_ld|safe }}</script>
+<script type="application/ld+json">{{ article_ld|safe }}</script>
+<script type="application/ld+json">{{ faq_ld|safe }}</script>
+{% endblock %}
+
+{% block content %}
+<nav class="seo-breadcrumbs" aria-label="Breadcrumb">
+    <a href="/{{ locale }}/">{{ ui.nav_home }}</a>
+    <span>/</span>
+    <a href="/{{ locale }}/lab">{{ ui.nav_lab }}</a>
+    <span>/</span>
+    <span>{{ asset.ticker }}</span>
+</nav>
+
+<section class="seo-hero">
+    <div class="seo-kicker">{{ asset.sector }} · {{ ui.stat_updated }} {{ date_modified }}</div>
+    <h1>{{ h1 }}</h1>
+    <p class="seo-lead">{{ meta_desc }}</p>
+    <a class="seo-cta-btn" href="/app">{{ ui.cta_trial }} →</a>
+</section>
+
+{% if live.has_asset_stats and live.asset_stats %}
+{% set st = live.asset_stats %}
+<section class="seo-metrics-grid">
+    <div class="seo-metric-card">
+        <div class="seo-metric-label">{{ ui.metric_close }} ({{ st.date }})</div>
+        <div class="seo-metric-value">{{ st.close_fmt }}</div>
+    </div>
+    {% if st.ret_7d is not none %}
+    <div class="seo-metric-card">
+        <div class="seo-metric-label">{{ ui.metric_ret7 }}</div>
+        <div class="seo-metric-value {{ 'pos' if st.ret_7d >= 0 else 'neg' }}">{{ "%+.2f"|format(st.ret_7d) }}%</div>
+    </div>
+    {% endif %}
+    {% if st.ret_30d is not none %}
+    <div class="seo-metric-card">
+        <div class="seo-metric-label">{{ ui.metric_ret30 }}</div>
+        <div class="seo-metric-value {{ 'pos' if st.ret_30d >= 0 else 'neg' }}">{{ "%+.2f"|format(st.ret_30d) }}%</div>
+    </div>
+    {% endif %}
+    {% if st.vol_ann_pct is not none %}
+    <div class="seo-metric-card">
+        <div class="seo-metric-label">{{ ui.metric_vol }}</div>
+        <div class="seo-metric-value">{{ st.vol_ann_pct }}%</div>
+    </div>
+    {% endif %}
+    <div class="seo-metric-card">
+        <div class="seo-metric-label">{{ ui.metric_range }}</div>
+        <div class="seo-metric-value" style="font-size:15px;">{{ "%.2f"|format(st.low_90d) }} — {{ "%.2f"|format(st.high_90d) }}</div>
+    </div>
+</section>
+{% endif %}
+
+{% if live.forecast %}
+{% set fc = live.forecast %}
+<section class="seo-section seo-forecast-card">
+    <div class="seo-forecast-head">
+        <div>
+            <span class="seo-fresh-badge">{{ ui.stat_updated }} {{ fc.updated_date }}</span>
+            <h2 style="margin-top:8px; margin-bottom:4px;">{{ ui.stat_box_title }}: {{ asset.ticker }}</h2>
+        </div>
+    </div>
+    <div class="seo-corridor-grid">
+        <div class="seo-corridor-box">
+            <div class="seo-metric-label">{{ ui.stat_1d }}</div>
+            <div class="seo-corridor-val">{{ fc.range_1d_low }} — {{ fc.range_1d_high }}</div>
+        </div>
+        <div class="seo-corridor-box">
+            <div class="seo-metric-label">{{ ui.stat_1d_ext }}</div>
+            <div class="seo-corridor-val">{{ fc.range_1d_ext_low }} — {{ fc.range_1d_ext_high }}</div>
+        </div>
+        <div class="seo-corridor-box">
+            <div class="seo-metric-label">{{ ui.stat_7d }}</div>
+            <div class="seo-corridor-val">{{ fc.range_7d_low }} — {{ fc.range_7d_high }}</div>
+        </div>
+        {% if fc.avg_oriented_z is not none %}
+        <div class="seo-corridor-box">
+            <div class="seo-metric-label">{{ ui.stat_z }} ({{ fc.pairs_checked }})</div>
+            <div class="seo-corridor-val {{ 'pos' if fc.avg_oriented_z <= -1.2 else ('neg' if fc.avg_oriented_z >= 1.2 else '') }}">
+                {{ "%+.2f"|format(fc.avg_oriented_z) }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if live.sparkline %}
+    {% set sp = live.sparkline %}
+    <div class="seo-chart-box">
+        <div class="seo-chart-caption">
+            <span>{{ asset.db_ticker }} — {{ ui.chart_caption }}</span>
+            <span class="seo-mono">{{ ui.min_lbl }}: {{ sp.min_label }} · {{ ui.max_lbl }}: {{ sp.max_label }}</span>
+        </div>
+        <svg class="seo-sparkline" viewBox="0 0 {{ sp.width }} {{ sp.height }}" preserveAspectRatio="none" role="img" aria-label="{{ asset.db_ticker }} price series">
+            <defs>
+                <linearGradient id="intlGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="{{ '#22d3a6' if sp.trend_up else '#f87171' }}" stop-opacity="0.28"/>
+                    <stop offset="100%" stop-color="{{ '#22d3a6' if sp.trend_up else '#f87171' }}" stop-opacity="0.0"/>
+                </linearGradient>
+            </defs>
+            <polygon points="{{ sp.area_points }}" fill="url(#intlGrad)"/>
+            <polyline points="{{ sp.line_points }}" fill="none" stroke="{{ '#22d3a6' if sp.trend_up else '#f87171' }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </div>
+    {% endif %}
+    <p class="seo-disclaimer">{{ ui.disclaimer }}</p>
+</section>
+{% endif %}
+
+{% if pairs %}
+{% set has_bt = pairs | selectattr('backtest_win_rate', 'ne', None) | list | length > 0 %}
+<section class="seo-section">
+    <h2>{{ ui.pairs_table_title }}: {{ asset.ticker }}</h2>
+    <p style="color:var(--seo-muted); font-size:14px; margin-top:0;">{{ ui.pairs_table_note }}</p>
+    <div class="seo-table-wrap">
+        <table class="seo-table">
+            <thead>
+                <tr>
+                    <th>{{ ui.col_pair }}</th>
+                    <th>{{ ui.col_corr }}</th>
+                    <th>{{ ui.col_z }}</th>
+                    <th>{{ ui.col_hl }}</th>
+                    {% if has_bt %}
+                    <th>{{ ui.col_wr }}</th>
+                    <th>{{ ui.col_pnl }}</th>
+                    {% endif %}
+                    <th>{{ ui.col_status }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in pairs %}
+                <tr>
+                    <td class="seo-mono"><a href="/{{ locale }}/lab/pair/{{ p.pair_slug }}"><strong>{{ p.a_short }} / {{ p.b_short }}</strong></a></td>
+                    <td class="seo-mono">{{ "%.2f"|format(p.corr or 0) }}</td>
+                    <td class="seo-mono {{ 'pos' if (p.z_now or 0) <= -2 else ('neg' if (p.z_now or 0) >= 2 else '') }}">{{ "%+.2f"|format(p.z_now or 0) }}</td>
+                    <td class="seo-mono">{{ p.halflife or '—' }}{{ ui.days_short }}</td>
+                    {% if has_bt %}
+                    <td class="seo-mono">{% if p.backtest_win_rate is not none %}{{ "%.0f"|format(p.backtest_win_rate) }}%{% else %}—{% endif %}</td>
+                    <td class="seo-mono">{% if p.backtest_avg_net_pnl_pct is not none %}{{ "%+.2f"|format(p.backtest_avg_net_pnl_pct) }}%{% else %}—{% endif %}</td>
+                    {% endif %}
+                    <td>{{ p.status_label }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+<section class="seo-section">
+    <h2>{{ ui.method_title }}</h2>
+    <p style="color:var(--seo-muted); margin-top:0;">{{ method_p1 }}</p>
+    <p style="color:var(--seo-muted);">{{ method_p2 }}</p>
+    <div class="seo-copy-row">
+        <code class="seo-copy-preview" id="intl-copy-src">{{ copy_text }}</code>
+        <button type="button" class="seo-copy-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('intl-copy-src').textContent).then(()=>{this.textContent='{{ ui.copied_btn }}';setTimeout(()=>{this.textContent='{{ ui.copy_btn }}';},1800)})">{{ ui.copy_btn }}</button>
+    </div>
+</section>
+
+<section class="seo-section">
+    <h2>{{ ui.faq_title }}</h2>
+    {% for item in faqs %}
+    <div class="seo-faq-item">
+        <h3>{{ item.q }}</h3>
+        <p>{{ item.a }}</p>
+    </div>
+    {% endfor %}
+</section>
+
+{% if related_assets %}
+<section class="seo-section">
+    <h2>{{ ui.related_title }}</h2>
+    <div class="seo-cards-grid">
+        {% for ra in related_assets %}
+        <a class="seo-card" href="/{{ locale }}/lab/{{ ra.market }}/{{ ra.slug }}">
+            <div class="seo-card-title">{{ ra.name }} ({{ ra.ticker }})</div>
+            <div class="seo-card-meta">{{ ra.sector }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}
