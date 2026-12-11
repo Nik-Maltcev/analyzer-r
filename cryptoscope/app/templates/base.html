@@ -83,11 +83,13 @@
             </a>
             {% endif %}
             #}
+            {# Live-сигналы скрыты из навигации (2026-12-11); роутер и код не тронуты
             {% if is_admin %}
             <a href="#" class="nav-tab" data-tab="live-signals" hx-get="/tab/live-signals" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-sync="#main-content:replace">
                 <i class="tab-icon" data-lucide="radio"></i><span>Live-сигналы</span>
             </a>
             {% endif %}
+            #}
             {# Long Term скрыт из навигации (2026-09-15); роутер и код не тронуты
             <a href="#" class="nav-tab" data-tab="long-term" hx-get="/tab/long-term" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-sync="#main-content:replace">
                 <i class="tab-icon" data-lucide="calendar-range"></i><span>Long Term</span>
