@@ -46,7 +46,7 @@
                 <a href="/{{ loc_code }}{{ subpath|default('/') }}" style="{% if loc_code == locale %}color:var(--seo-accent);font-weight:700;{% endif %}font-size:12px;">{{ loc_info.short }}</a>
                 {% endfor %}
             </nav>
-            <a class="seo-cta-btn" href="/app">{{ ui.cta_terminal }} →</a>
+            <a class="seo-cta-btn" href="/app?lang={{ 'pt-BR' if locale == 'pt-br' else 'en' }}">{{ ui.cta_terminal }} →</a>
         </div>
     </header>
 

@@ -322,13 +322,24 @@ async def app_page(
             "last_analysis": None,
         }
     )
-    return templates.TemplateResponse(request, "index.html", {
+    response = templates.TemplateResponse(request, "index.html", {
         "request": request,
         "settings": settings,
         "market": market,
         "access": access.as_dict(),
         **dash,
     })
+    requested_lang = request.query_params.get("lang")
+    if requested_lang and requested_lang in get_product_profile().supported_locales:
+        from app.i18n import LOCALE_COOKIE_NAME
+        response.set_cookie(
+            key=LOCALE_COOKIE_NAME,
+            value=requested_lang,
+            max_age=365 * 24 * 60 * 60,
+            samesite="lax",
+            path="/",
+        )
+    return response
 
 
 # Register wildcard /{locale} international SEO router LAST so /app, /, /news, /blog match first.
