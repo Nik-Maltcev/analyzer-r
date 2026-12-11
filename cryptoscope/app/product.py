@@ -141,11 +141,15 @@ def get_user_enabled_markets(
     profile: ProductProfile | None = None,
     *,
     is_admin: bool = False,
+    locale: str | None = None,
 ) -> tuple[str, ...]:
     profile = profile or get_product_profile()
-    if is_admin and profile.variant == "global":
-        return ALL_MARKETS
-    return profile.enabled_markets
+    markets = profile.enabled_markets
+    if locale and locale.lower() != "ru":
+        filtered = tuple(m for m in markets if m != "ru")
+        if filtered:
+            return filtered
+    return markets
 
 
 def require_market_enabled(

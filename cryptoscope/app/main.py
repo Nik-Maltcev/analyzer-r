@@ -179,9 +179,12 @@ async def enforce_product_markets(request: Request, call_next):
 
     profile = get_product_profile()
     user = await get_current_user(request)
+    from app.i18n import request_locale
+    req_loc = request_locale(request, profile)
     enabled_markets = get_user_enabled_markets(
         profile,
         is_admin=is_admin_user(user),
+        locale=req_loc,
     )
     request.state.current_user = user
     request.state.enabled_markets = enabled_markets

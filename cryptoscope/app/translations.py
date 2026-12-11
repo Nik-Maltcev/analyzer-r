@@ -1163,6 +1163,16 @@ MESSAGES = {
         "Isso geralmente leva alguns segundos.",
         "Biasanya hanya membutuhkan beberapa detik.",
     ),
+    "Данные рынка загружаются или ещё не прошли первый расчёт.": (
+        "Market data is loading or awaiting its first computation.",
+        "Os dados de mercado estão carregando ou aguardando o primeiro cálculo.",
+        "Data pasar sedang dimuat atau menunggu perhitungan pertama.",
+    ),
+    "обновите страницу через несколько минут": (
+        "refresh the page in a few minutes",
+        "atualize a página em alguns minutos",
+        "muat ulang halaman dalam beberapa menit",
+    ),
     "Можно начинать": ("Ready", "Pronto", "Siap"),
 }
 

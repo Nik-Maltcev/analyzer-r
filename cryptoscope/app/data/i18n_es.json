@@ -419,5 +419,7 @@
   "PayPal недоступен для этого устройства": "PayPal no está disponible en este dispositivo",
   "Проверяем подтверждение платежа PayPal.": "Verificando la confirmación del pago de PayPal.",
   "Обычно это занимает несколько секунд.": "Esto suele tardar unos segundos.",
+  "Данные рынка загружаются или ещё не прошли первый расчёт.": "Los datos del mercado se están cargando o esperan el primer cálculo.",
+  "обновите страницу через несколько минут": "actualiza la página en unos minutos",
   "Можно начинать": "Listo"
 }
