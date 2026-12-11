@@ -114,6 +114,8 @@
 </section>
 {% endif %}
 
+{% include "intl/_asset_simulator.html" %}
+
 {% if pairs %}
 {% set has_bt = pairs | selectattr('backtest_win_rate', 'ne', None) | list | length > 0 %}
 <section class="seo-section">

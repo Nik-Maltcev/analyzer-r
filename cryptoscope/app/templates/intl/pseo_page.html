@@ -360,6 +360,10 @@
 </section>
 {% endif %}
 
+{% if not calc_spec and not screener_rows %}
+{% include "intl/_asset_simulator.html" %}
+{% endif %}
+
 <section class="seo-section">
     <h2>{{ content.copy.method_h2 }}</h2>
     <p>{{ content.method_p1 }}</p>

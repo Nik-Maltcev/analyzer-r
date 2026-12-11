@@ -147,6 +147,86 @@
         Не является индивидуальной инвестиционной рекомендацией.
     </p>
 </section>
+
+<section class="seo-section" id="ru-asset-sim"
+         data-price="{{ '%.6f'|format(live.asset_stats.close if live.asset_stats and live.asset_stats.close else 100.0) }}"
+         data-dvol="{{ '%.4f'|format(fc.daily_vol_pct or 2.2) }}"
+         data-cur="{{ '₽' if page.category == 'stocks_ru' else '$' }}"
+         style="background:var(--seo-surface);border:1px solid var(--seo-border);border-radius:14px;padding:22px;margin:22px 0;">
+    <div class="seo-kicker" style="margin-bottom:6px;">Интерактивный калькулятор риска · {{ page.asset_name or page.ticker }}</div>
+    <h2 style="margin:0 0 14px;font-size:20px;">Расчёт объёма позиции и волатильности на 1 и 7 дней</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px;">
+        <div>
+            <label for="ru-sim-cap" style="display:block;font-size:12px;color:var(--seo-muted);margin-bottom:6px;">Депозит ({{ '₽' if page.category == 'stocks_ru' else '$' }})</label>
+            <input id="ru-sim-cap" type="number" step="1000" value="{{ '100000' if page.category == 'stocks_ru' else '5000' }}"
+                   style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid var(--seo-border);background:#070c0f;color:var(--seo-text);font-family:'JetBrains Mono',monospace;font-size:14px;">
+        </div>
+        <div>
+            <label for="ru-sim-risk" style="display:flex;justify-content:space-between;font-size:12px;color:var(--seo-muted);margin-bottom:6px;">
+                <span>Риск на сделку</span><strong id="ru-sim-risk-lbl" style="color:var(--seo-accent);">1.5%</strong>
+            </label>
+            <input id="ru-sim-risk" type="range" min="0.5" max="5" step="0.25" value="1.5" style="width:100%;accent-color:#10b981;margin-top:8px;">
+        </div>
+        <div>
+            <label for="ru-sim-sigma" style="display:flex;justify-content:space-between;font-size:12px;color:var(--seo-muted);margin-bottom:6px;">
+                <span>Ширина стопа</span><strong id="ru-sim-sigma-lbl" style="color:var(--seo-accent);">1.5σ</strong>
+            </label>
+            <input id="ru-sim-sigma" type="range" min="1.0" max="3.0" step="0.25" value="1.5" style="width:100%;accent-color:#10b981;margin-top:8px;">
+        </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;padding-top:14px;border-top:1px solid var(--seo-border);">
+        <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.22);border-radius:10px;padding:10px 12px;">
+            <div style="font-size:11px;color:var(--seo-muted);text-transform:uppercase;">Макс. риск</div>
+            <div id="ru-sim-out-risk" class="seo-mono" style="font-size:18px;font-weight:700;color:var(--seo-accent);margin-top:3px;">—</div>
+        </div>
+        <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.22);border-radius:10px;padding:10px 12px;">
+            <div style="font-size:11px;color:var(--seo-muted);text-transform:uppercase;">Реком. позиция</div>
+            <div id="ru-sim-out-pos" class="seo-mono" style="font-size:18px;font-weight:700;color:var(--seo-text);margin-top:3px;">—</div>
+        </div>
+        <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.22);border-radius:10px;padding:10px 12px;">
+            <div style="font-size:11px;color:var(--seo-muted);text-transform:uppercase;">Колебание за 1д (±1σ)</div>
+            <div id="ru-sim-out-1d" class="seo-mono" style="font-size:18px;font-weight:700;color:var(--seo-text);margin-top:3px;">—</div>
+        </div>
+        <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.22);border-radius:10px;padding:10px 12px;">
+            <div style="font-size:11px;color:var(--seo-muted);text-transform:uppercase;">Колебание за 7д (±1σ)</div>
+            <div id="ru-sim-out-7d" class="seo-mono" style="font-size:18px;font-weight:700;color:var(--seo-text);margin-top:3px;">—</div>
+        </div>
+    </div>
+</section>
+<script>
+(function() {
+    var box = document.getElementById('ru-asset-sim');
+    if (!box) return;
+    var price = parseFloat(box.getAttribute('data-price')) || 100;
+    var dvol = Math.max(0.3, parseFloat(box.getAttribute('data-dvol')) || 2.2);
+    var cur = box.getAttribute('data-cur') || '₽';
+    var capEl = document.getElementById('ru-sim-cap');
+    var riskEl = document.getElementById('ru-sim-risk');
+    var sigEl = document.getElementById('ru-sim-sigma');
+    var fmt = function(v) {
+        var s = isFinite(v) ? Math.round(v).toLocaleString('ru-RU') : '0';
+        return cur === '$' ? ('$' + s) : (s + ' ' + cur);
+    };
+    function upd() {
+        var cap = Math.max(10, parseFloat(capEl.value) || 0);
+        var rpct = parseFloat(riskEl.value) || 1.5;
+        var sig = parseFloat(sigEl.value) || 1.5;
+        document.getElementById('ru-sim-risk-lbl').textContent = rpct.toFixed(2).replace(/\.00$/, '') + '%';
+        document.getElementById('ru-sim-sigma-lbl').textContent = sig.toFixed(2).replace(/\.00$/, '') + 'σ (' + (dvol * sig).toFixed(1) + '%)';
+        var maxRisk = cap * (rpct / 100);
+        var stopFrac = (dvol * sig) / 100;
+        var pos = stopFrac > 0 ? Math.min(cap * 5, maxRisk / stopFrac) : cap;
+        var s1 = pos * (dvol / 100);
+        var s7 = s1 * Math.sqrt(7);
+        document.getElementById('ru-sim-out-risk').textContent = fmt(maxRisk);
+        document.getElementById('ru-sim-out-pos').textContent = fmt(pos);
+        document.getElementById('ru-sim-out-1d').textContent = '±' + fmt(s1);
+        document.getElementById('ru-sim-out-7d').textContent = '±' + fmt(s7);
+    }
+    [capEl, riskEl, sigEl].forEach(function(el) { el.addEventListener('input', upd); });
+    upd();
+})();
+</script>
 {% endif %}
 
 {% if live.pairs %}

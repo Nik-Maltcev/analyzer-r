@@ -1,0 +1,85 @@
+{% set _sim_loc = intl_locale|default('en') %}
+{% set _sim_copy = {
+    'en': {'kicker': 'Interactive Risk & Volatility Simulator', 'title': 'Position Size & 1d/7d Volatility Simulator', 'cap': 'Account Capital ($)', 'risk': 'Risk per Trade', 'stop': 'Stop-Loss Width', 'out_risk': 'Max Risk ($)', 'out_pos': 'Position Size', 'out_1d': '1-Day ±1σ Swing', 'out_7d': '7-Day ±1σ Swing'},
+    'de': {'kicker': 'Interaktiver Risiko- & Volatilitäts-Simulator', 'title': 'Positionsgröße & 1T/7T-Volatilitäts-Simulator', 'cap': 'Kontokapital ($)', 'risk': 'Risiko pro Trade', 'stop': 'Stop-Loss-Abstand', 'out_risk': 'Max. Risiko ($)', 'out_pos': 'Positionsgröße', 'out_1d': '1-Tages ±1σ Schwankung', 'out_7d': '7-Tage ±1σ Schwankung'},
+    'fr': {'kicker': 'Simulateur Interactif de Risque & Volatilité', 'title': 'Taille de Position & Volatilité 1j/7j', 'cap': 'Capital du Compte ($)', 'risk': 'Risque par Trade', 'stop': 'Distance Stop-Loss', 'out_risk': 'Risque Max ($)', 'out_pos': 'Taille de Position', 'out_1d': 'Amplitude 1j (±1σ)', 'out_7d': 'Amplitude 7j (±1σ)'},
+    'es': {'kicker': 'Simulador Interactivo de Riesgo y Volatilidad', 'title': 'Tamaño de Posición y Volatilidad 1d/7d', 'cap': 'Capital de Cuenta ($)', 'risk': 'Riesgo por Operación', 'stop': 'Distancia Stop-Loss', 'out_risk': 'Riesgo Máx. ($)', 'out_pos': 'Tamaño de Posición', 'out_1d': 'Rango 1d (±1σ)', 'out_7d': 'Rango 7d (±1σ)'},
+    'pt-br': {'kicker': 'Simulador Interativo de Risco e Volatilidade', 'title': 'Tamanho de Posição e Volatilidade 1d/7d', 'cap': 'Capital da Conta ($)', 'risk': 'Risco por Trade', 'stop': 'Distância do Stop', 'out_risk': 'Risco Máx. ($)', 'out_pos': 'Tamanho da Posição', 'out_1d': 'Oscilação 1d (±1σ)', 'out_7d': 'Oscilação 7d (±1σ)'},
+}[_sim_loc] | default({'kicker': 'Interactive Risk & Volatility Simulator', 'title': 'Position Size & 1d/7d Volatility Simulator', 'cap': 'Account Capital ($)', 'risk': 'Risk per Trade', 'stop': 'Stop-Loss Width', 'out_risk': 'Max Risk ($)', 'out_pos': 'Position Size', 'out_1d': '1-Day ±1σ Swing', 'out_7d': '7-Day ±1σ Swing'}) %}
+{% set _sim_price = (live.asset_stats.close if live and live.asset_stats and live.asset_stats.close else 100.0) %}
+{% set _sim_dvol = (live.forecast.daily_vol_pct if live and live.forecast and live.forecast.daily_vol_pct else ((live.asset_stats.vol_ann_pct / 15.87) if live and live.asset_stats and live.asset_stats.vol_ann_pct else 2.2)) %}
+{% set _sim_ticker = (asset.ticker if asset is defined and asset else (page.entity_ticker if page is defined and page else 'ASSET')) %}
+
+<section class="seo-section" id="meanx-asset-sim" data-price="{{ '%.6f'|format(_sim_price) }}" data-dvol="{{ '%.4f'|format(_sim_dvol) }}"
+         style="background:var(--seo-surface);border:1px solid var(--seo-border);border-radius:14px;padding:22px;margin:22px 0;">
+    <div class="seo-kicker" style="margin-bottom:6px;">{{ _sim_copy.kicker }} · {{ _sim_ticker }}</div>
+    <h2 style="margin:0 0 14px;font-size:20px;">{{ _sim_copy.title }}</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px;">
+        <div>
+            <label for="sim-cap" style="display:block;font-size:12px;color:var(--seo-muted);margin-bottom:6px;">{{ _sim_copy.cap }}</label>
+            <input id="sim-cap" type="number" step="100" value="5000"
+                   style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid var(--seo-border);background:#070c0f;color:var(--seo-text);font-family:'JetBrains Mono',monospace;font-size:14px;">
+        </div>
+        <div>
+            <label for="sim-risk" style="display:flex;justify-content:space-between;font-size:12px;color:var(--seo-muted);margin-bottom:6px;">
+                <span>{{ _sim_copy.risk }}</span><strong id="sim-risk-lbl" style="color:var(--seo-accent);">1.5%</strong>
+            </label>
+            <input id="sim-risk" type="range" min="0.5" max="5" step="0.25" value="1.5" style="width:100%;accent-color:#10b981;margin-top:8px;">
+        </div>
+        <div>
+            <label for="sim-sigma" style="display:flex;justify-content:space-between;font-size:12px;color:var(--seo-muted);margin-bottom:6px;">
+                <span>{{ _sim_copy.stop }}</span><strong id="sim-sigma-lbl" style="color:var(--seo-accent);">1.5σ</strong>
+            </label>
+            <input id="sim-sigma" type="range" min="1.0" max="3.0" step="0.25" value="1.5" style="width:100%;accent-color:#10b981;margin-top:8px;">
+        </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;padding-top:14px;border-top:1px solid var(--seo-border);">
+        <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.22);border-radius:10px;padding:10px 12px;">
+            <div style="font-size:11px;color:var(--seo-muted);text-transform:uppercase;">{{ _sim_copy.out_risk }}</div>
+            <div id="sim-out-risk" class="seo-mono" style="font-size:18px;font-weight:700;color:var(--seo-accent);margin-top:3px;">$75.00</div>
+        </div>
+        <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.22);border-radius:10px;padding:10px 12px;">
+            <div style="font-size:11px;color:var(--seo-muted);text-transform:uppercase;">{{ _sim_copy.out_pos }}</div>
+            <div id="sim-out-pos" class="seo-mono" style="font-size:18px;font-weight:700;color:var(--seo-text);margin-top:3px;">$2,272</div>
+        </div>
+        <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.22);border-radius:10px;padding:10px 12px;">
+            <div style="font-size:11px;color:var(--seo-muted);text-transform:uppercase;">{{ _sim_copy.out_1d }}</div>
+            <div id="sim-out-1d" class="seo-mono" style="font-size:18px;font-weight:700;color:var(--seo-text);margin-top:3px;">±$50</div>
+        </div>
+        <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.22);border-radius:10px;padding:10px 12px;">
+            <div style="font-size:11px;color:var(--seo-muted);text-transform:uppercase;">{{ _sim_copy.out_7d }}</div>
+            <div id="sim-out-7d" class="seo-mono" style="font-size:18px;font-weight:700;color:var(--seo-text);margin-top:3px;">±$132</div>
+        </div>
+    </div>
+</section>
+<script>
+(function() {
+    var box = document.getElementById('meanx-asset-sim');
+    if (!box) return;
+    var price = parseFloat(box.getAttribute('data-price')) || 100;
+    var dvol = Math.max(0.3, parseFloat(box.getAttribute('data-dvol')) || 2.2);
+    var capEl = document.getElementById('sim-cap');
+    var riskEl = document.getElementById('sim-risk');
+    var sigEl = document.getElementById('sim-sigma');
+    var fmt = function(v) { return '$' + (isFinite(v) ? v.toLocaleString('en-US', {maximumFractionDigits: 2}) : '0'); };
+    function upd() {
+        var cap = Math.max(10, parseFloat(capEl.value) || 0);
+        var rpct = parseFloat(riskEl.value) || 1.5;
+        var sig = parseFloat(sigEl.value) || 1.5;
+        document.getElementById('sim-risk-lbl').textContent = rpct.toFixed(2).replace(/\.00$/, '') + '%';
+        document.getElementById('sim-sigma-lbl').textContent = sig.toFixed(2).replace(/\.00$/, '') + 'σ (' + (dvol * sig).toFixed(1) + '%)';
+        var maxRisk = cap * (rpct / 100);
+        var stopFrac = (dvol * sig) / 100;
+        var posUsd = stopFrac > 0 ? Math.min(cap * 5, maxRisk / stopFrac) : cap;
+        var units = price > 0 ? posUsd / price : 0;
+        var swing1d = posUsd * (dvol / 100);
+        var swing7d = swing1d * Math.sqrt(7);
+        document.getElementById('sim-out-risk').textContent = fmt(maxRisk);
+        document.getElementById('sim-out-pos').textContent = fmt(posUsd) + ' (' + units.toFixed(units < 1 ? 4 : 2) + ')';
+        document.getElementById('sim-out-1d').textContent = '±' + fmt(swing1d);
+        document.getElementById('sim-out-7d').textContent = '±' + fmt(swing7d);
+    }
+    [capEl, riskEl, sigEl].forEach(function(el) { el.addEventListener('input', upd); });
+    upd();
+})();
+</script>
