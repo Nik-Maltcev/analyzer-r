@@ -1,0 +1,122 @@
+{% extends "intl/base_intl.html" %}
+
+{% block title %}{{ article.title }} | MEANX{% endblock %}
+{% block description %}{{ article.meta_desc }}{% endblock %}
+{% block og_title %}{{ article.title }} | MEANX{% endblock %}
+{% block og_description %}{{ article.meta_desc }}{% endblock %}
+
+{% block structured_data %}
+{% if breadcrumbs_ld %}<script type="application/ld+json">{{ breadcrumbs_ld|safe }}</script>{% endif %}
+{% if article_ld %}<script type="application/ld+json">{{ article_ld|safe }}</script>{% endif %}
+{% if faq_ld %}<script type="application/ld+json">{{ faq_ld|safe }}</script>{% endif %}
+{% endblock %}
+
+{% block content %}
+<nav class="seo-breadcrumbs" aria-label="Breadcrumb">
+    <a href="/{{ intl_locale }}/">MEANX</a>
+    <span>/</span>
+    <a href="/{{ intl_locale }}/blog">Blog</a>
+    <span>/</span>
+    <span>{{ article.title }}</span>
+</nav>
+
+<article>
+    <section class="seo-hero">
+        <div class="seo-kicker">{{ row.funnel_stage }} · {{ article.updated_at }}</div>
+        <h1>{{ article.title }}</h1>
+        <p class="seo-lead">{{ article.lead }}</p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+            <a class="seo-page-btn" href="#comparison">{{ article.ui.table_h2 }}</a>
+            {% for sec in article.sections %}
+            <a class="seo-page-btn" href="#{{ sec.id }}">{{ sec.heading }}</a>
+            {% endfor %}
+            <a class="seo-page-btn" href="#faq">{{ ui.toc_faq }}</a>
+        </div>
+    </section>
+
+    <section class="seo-section" id="comparison">
+        <h2>{{ article.ui.table_h2 }}</h2>
+        <div class="seo-table-wrap">
+            <table class="seo-table">
+                <thead>
+                    <tr>
+                        {% for h in article.table.headers %}
+                        <th>{{ h }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tr in article.table.rows %}
+                    <tr>
+                        {% for cell in tr %}
+                        <td>{% if loop.first %}<strong>{{ cell }}</strong>{% else %}{{ cell }}{% endif %}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    {% for sec in article.sections %}
+    <section class="seo-section" id="{{ sec.id }}">
+        <h2>{{ sec.heading }}</h2>
+        <p>{{ sec.body }}</p>
+    </section>
+    {% endfor %}
+
+    <section class="seo-section" style="padding:20px; border:1px solid rgba(16,185,129,0.3); border-radius:12px; background:rgba(16,185,129,0.06);">
+        <h2 style="margin-top:0;">MEANX Quantitative Terminal</h2>
+        <p style="margin-bottom:14px;">{{ ui.cta_note }}</p>
+        <a class="seo-cta-btn" href="/app?lang=en">{{ ui.cta_trial }} →</a>
+    </section>
+
+    <section class="seo-section" id="faq">
+        <h2>{{ ui.faq_title }}</h2>
+        <div class="seo-faq-list">
+            {% for item in article.faqs %}
+            <details class="seo-faq-item" {% if loop.first %}open{% endif %}>
+                <summary>{{ item.q }}</summary>
+                <p>{{ item.a }}</p>
+            </details>
+            {% endfor %}
+        </div>
+    </section>
+</article>
+
+{% if p0_screeners or p0_calcs %}
+<section class="seo-section">
+    <h2>{{ article.ui.related_tools }}</h2>
+    <div class="seo-cards-grid">
+        {% for s in p0_screeners %}
+        <a class="seo-card" href="{{ s.url_path }}">
+            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ s.page_layer }}</div>
+            <div class="seo-card-title">{{ s.h1_title }}</div>
+        </a>
+        {% endfor %}
+        {% for c in p0_calcs %}
+        <a class="seo-card" href="{{ c.url_path }}">
+            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ c.page_layer }}</div>
+            <div class="seo-card-title">{{ c.h1_title }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if other_articles %}
+<section class="seo-section">
+    <h2>{{ article.ui.more_articles }}</h2>
+    <div class="seo-cards-grid">
+        {% for a in other_articles %}
+        <a class="seo-card" href="{{ a.url_path }}">
+            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ a.funnel_stage }}</div>
+            <div class="seo-card-title">{{ a.title }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<p class="seo-disclaimer">{{ ui.disclaimer }}</p>
+{% endblock %}

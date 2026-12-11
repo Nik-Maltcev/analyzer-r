@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import sqlite3
+
 from app.config import get_settings  # noqa: E402
 from app.core.seo import get_sitemap_chunk, get_sitemap_chunk_count  # noqa: E402
 from app.core.seo_blog import list_blog_posts  # noqa: E402
@@ -23,6 +25,7 @@ from app.api.seo_intl import CRYPTO_CATALOG, STOCK_CATALOG  # noqa: E402
 
 
 def collect_urls(base_url: str, published_waves: int) -> list[str]:
+    settings = get_settings()
     base = base_url.rstrip("/")
     urls = [
         f"{base}/",
@@ -41,11 +44,26 @@ def collect_urls(base_url: str, published_waves: int) -> list[str]:
             urls.append(f"{base}/{loc}/lab/crypto/{slug}")
         for slug in STOCK_CATALOG:
             urls.append(f"{base}/{loc}/lab/stocks/{slug}")
+
+    pseo_db = Path(settings.intl_pseo_db_path)
+    if pseo_db.exists():
+        conn = sqlite3.connect(str(pseo_db))
+        try:
+            for (path,) in conn.execute("SELECT url_path FROM intl_bofu_articles ORDER BY id ASC"):
+                urls.append(f"{base}{path}")
+            for (path,) in conn.execute(
+                "SELECT url_path FROM intl_pseo_pages WHERE priority_rank <= ? ORDER BY priority_rank ASC, id ASC",
+                (settings.intl_pseo_max_priority,),
+            ):
+                urls.append(f"{base}{path}")
+        finally:
+            conn.close()
+
     chunks = get_sitemap_chunk_count(published_waves, chunk_size=1000)
     for idx in range(1, chunks + 1):
         for row in get_sitemap_chunk(idx, published_waves, chunk_size=1000):
             urls.append(f"{base}/news/{row['category']}/{row['slug']}")
-    return urls
+    return list(dict.fromkeys(urls))
 
 
 def ping_indexnow(base_url: str, key: str, urls: list[str], endpoint: str = "https://api.indexnow.org/indexnow") -> int:

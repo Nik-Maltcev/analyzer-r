@@ -26,6 +26,12 @@ class Settings(BaseSettings):
     )
     seo_published_waves: int = 1
     seo_indexnow_key: str = "7b4e9c1a2f8d4053a6e1c9b2d3f4a508"
+    intl_pseo_db_path: str = (
+        "/opt/seed/intl_pseo.db"
+        if os.name != "nt"
+        else "data/intl_pseo.db"
+    )
+    intl_pseo_max_priority: int = 1
     port: int = 3000
     host: str = "0.0.0.0"
 

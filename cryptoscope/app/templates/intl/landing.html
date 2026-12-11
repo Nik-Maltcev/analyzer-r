@@ -98,6 +98,49 @@
     </div>
 </section>
 
+{% if p0_screeners %}
+<section class="seo-section">
+    <h2>Live Quantitative Screeners</h2>
+    <div class="seo-cards-grid">
+        {% for s in p0_screeners %}
+        <a class="seo-card" href="{{ s.url_path }}">
+            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ s.sector }}</div>
+            <div class="seo-card-title">{{ s.h1_title }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if p0_calculators %}
+<section class="seo-section">
+    <h2>Free Quantitative Trading Calculators</h2>
+    <div class="seo-cards-grid">
+        {% for c in p0_calculators %}
+        <a class="seo-card" href="{{ c.url_path }}">
+            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">Interactive Tool</div>
+            <div class="seo-card-title">{{ c.h1_title }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if bofu_articles %}
+<section class="seo-section">
+    <h2>Quantitative Research & Comparisons</h2>
+    <div class="seo-cards-grid">
+        {% for b in bofu_articles %}
+        <a class="seo-card" href="{{ b.url_path }}">
+            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ b.funnel_stage }}</div>
+            <div class="seo-card-title">{{ b.title }}</div>
+            <div class="seo-card-meta">{{ b.meta_desc }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
 <section class="seo-section">
     <h2>{{ ui.sec_guides }}</h2>
     <div class="seo-cards-grid">

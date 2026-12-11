@@ -1,0 +1,54 @@
+{% extends "intl/base_intl.html" %}
+
+{% block title %}{{ bui.blog_h1 }} | MEANX{% endblock %}
+{% block description %}{{ bui.blog_lead }}{% endblock %}
+{% block og_title %}{{ bui.blog_h1 }} | MEANX{% endblock %}
+{% block og_description %}{{ bui.blog_lead }}{% endblock %}
+
+{% block content %}
+<nav class="seo-breadcrumbs" aria-label="Breadcrumb">
+    <a href="/{{ intl_locale }}/">MEANX</a>
+    <span>/</span>
+    <span>Blog</span>
+</nav>
+
+<section class="seo-hero">
+    <div class="seo-kicker">MEANX Quantitative Research</div>
+    <h1>{{ bui.blog_h1 }}</h1>
+    <p class="seo-lead">{{ bui.blog_lead }}</p>
+</section>
+
+<section class="seo-section">
+    <div class="seo-cards-grid">
+        {% for a in articles %}
+        <a class="seo-card" href="{{ a.url_path }}">
+            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ a.funnel_stage }}</div>
+            <div class="seo-card-title">{{ a.title }}</div>
+            <div class="seo-card-meta">{{ a.meta_desc }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+{% if p0_screeners or p0_calcs %}
+<section class="seo-section">
+    <h2>{{ bui.related_tools }}</h2>
+    <div class="seo-cards-grid">
+        {% for s in p0_screeners %}
+        <a class="seo-card" href="{{ s.url_path }}">
+            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ s.page_layer }}</div>
+            <div class="seo-card-title">{{ s.h1_title }}</div>
+        </a>
+        {% endfor %}
+        {% for c in p0_calcs %}
+        <a class="seo-card" href="{{ c.url_path }}">
+            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ c.page_layer }}</div>
+            <div class="seo-card-title">{{ c.h1_title }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<p class="seo-disclaimer">{{ ui.disclaimer }}</p>
+{% endblock %}

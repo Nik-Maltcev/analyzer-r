@@ -14,7 +14,7 @@
     {% for hl in hreflangs|default([]) %}
     <link rel="alternate" hreflang="{{ hl.hreflang }}" href="{{ hl.href }}">
     {% endfor %}
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="{% block robots %}{{ robots_meta|default('index, follow') }}{% endblock %}">
     <meta property="og:type" content="website">
     <meta property="og:title" content="{% block og_title %}MEANX — {{ ui.brand_tagline }}{% endblock %}">
     <meta property="og:description" content="{% block og_description %}{{ ui.hero_lead }}{% endblock %}">
@@ -41,6 +41,9 @@
                 <a href="/{{ intl_locale }}/">{{ ui.nav_home }}</a>
                 <a href="/{{ intl_locale }}/lab">{{ ui.nav_lab }}</a>
                 <a href="/{{ intl_locale }}/guides">{{ ui.nav_guides }}</a>
+                {% if intl_locale in ('en', 'de', 'fr', 'es') %}
+                <a href="/{{ intl_locale }}/blog">Blog</a>
+                {% endif %}
                 <span style="color:var(--seo-border);">|</span>
                 {% for loc_code, loc_info in all_locales.items() %}
                 <a href="/{{ loc_code }}{{ subpath|default('/') }}" style="{% if loc_code == intl_locale %}color:var(--seo-accent);font-weight:700;{% endif %}font-size:12px;">{{ loc_info.short }}</a>
@@ -53,6 +56,9 @@
                         <a href="/{{ intl_locale }}/">{{ ui.nav_home }}</a>
                         <a href="/{{ intl_locale }}/lab">{{ ui.nav_lab }}</a>
                         <a href="/{{ intl_locale }}/guides">{{ ui.nav_guides }}</a>
+                        {% if intl_locale in ('en', 'de', 'fr', 'es') %}
+                        <a href="/{{ intl_locale }}/blog">Blog</a>
+                        {% endif %}
                         <div class="seo-mobile-langs">
                             {% for loc_code, loc_info in all_locales.items() %}
                             <a href="/{{ loc_code }}{{ subpath|default('/') }}" class="{% if loc_code == intl_locale %}active{% endif %}">{{ loc_info.short }}</a>

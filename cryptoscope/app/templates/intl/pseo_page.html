@@ -1,0 +1,514 @@
+{% extends "intl/base_intl.html" %}
+
+{% block title %}{{ page.h1_title }} | MEANX{% endblock %}
+{% block description %}{{ content.meta_desc }}{% endblock %}
+{% block og_title %}{{ page.h1_title }} | MEANX{% endblock %}
+{% block og_description %}{{ content.meta_desc }}{% endblock %}
+
+{% block structured_data %}
+{% if breadcrumbs_ld %}<script type="application/ld+json">{{ breadcrumbs_ld|safe }}</script>{% endif %}
+{% if article_ld %}<script type="application/ld+json">{{ article_ld|safe }}</script>{% endif %}
+{% if faq_ld %}<script type="application/ld+json">{{ faq_ld|safe }}</script>{% endif %}
+{% endblock %}
+
+{% block content %}
+<style>
+.pseo-calc-box {
+    background: var(--seo-surface);
+    border: 1px solid var(--seo-border);
+    border-radius: 14px;
+    padding: 22px;
+    margin: 22px 0;
+}
+.pseo-calc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+.pseo-calc-field label {
+    display: block;
+    font-size: 12px;
+    color: var(--seo-muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+.pseo-calc-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--seo-border);
+    background: #070c0f;
+    color: var(--seo-text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+}
+.pseo-calc-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--seo-border);
+}
+.pseo-calc-out {
+    background: rgba(16, 185, 129, 0.06);
+    border: 1px solid rgba(16, 185, 129, 0.22);
+    border-radius: 10px;
+    padding: 12px 14px;
+}
+.pseo-calc-out-lbl { font-size: 11px; color: var(--seo-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.pseo-calc-out-val { font-size: 20px; font-weight: 700; color: var(--seo-accent); font-family: 'JetBrains Mono', monospace; margin-top: 4px; }
+.pseo-blur-row td {
+    filter: blur(5px);
+    user-select: none;
+    pointer-events: none;
+    opacity: 0.72;
+}
+.pseo-paywall-card {
+    margin-top: 14px;
+    padding: 18px 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(7, 12, 15, 0.92));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+</style>
+
+<nav class="seo-breadcrumbs" aria-label="Breadcrumb">
+    <a href="/{{ intl_locale }}/">MEANX</a>
+    <span>/</span>
+    <a href="/{{ intl_locale }}/lab">{{ page.page_layer }}</a>
+    <span>/</span>
+    <span>{{ page.entity_ticker or page.h1_title }}</span>
+</nav>
+
+<section class="seo-hero">
+    <div class="seo-kicker">{{ content.kicker }}</div>
+    <h1>{{ page.h1_title }}</h1>
+    <p class="seo-lead">{{ content.lead }}</p>
+    <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+        <a class="seo-cta-btn" href="{{ page.app_prefill_url or ('/app?lang=en') }}">{{ content.copy.open_prefill }} →</a>
+        <a class="seo-page-btn" href="/{{ intl_locale }}/lab">{{ ui.nav_lab }}</a>
+        <a class="seo-page-btn" href="/{{ intl_locale }}/blog">{{ content.copy.nav_blog }}</a>
+    </div>
+</section>
+
+<section class="seo-metrics-grid">
+    <div class="seo-metric-card">
+        <div class="seo-metric-value" style="font-size:18px;">{{ page.sector }}</div>
+        <div class="seo-metric-label">{{ content.copy.sector_label }}</div>
+    </div>
+    <div class="seo-metric-card">
+        <div class="seo-metric-value" style="font-size:18px;">{{ page.mode }}</div>
+        <div class="seo-metric-label">{{ content.copy.mode_label }}</div>
+    </div>
+    <div class="seo-metric-card">
+        <div class="seo-metric-value pos" style="font-size:18px;">{{ date_modified }}</div>
+        <div class="seo-metric-label">{{ content.copy.priority_label }} ({{ content.copy.refresh_val }})</div>
+    </div>
+</section>
+
+{% if calc_spec %}
+<section class="pseo-calc-box" id="meanx-calc" data-calc-kind="{{ calc_spec.kind }}">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+        <span class="seo-kicker" style="margin:0;">{{ calc_spec.ui.badge }}</span>
+        <button type="button" class="seo-page-btn" id="calc-reset-btn" style="cursor:pointer;">{{ calc_spec.ui.reset_btn }}</button>
+    </div>
+
+    {% if calc_spec.kind == 'position_size' %}
+    <div class="pseo-calc-grid">
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.account }}</label><input id="c-account" type="number" step="any" value="10000"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.risk_pct }}</label><input id="c-risk" type="number" step="0.1" value="1.0"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.entry }}</label><input id="c-entry" type="number" step="any" value="100"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.stop }}</label><input id="c-stop" type="number" step="any" value="95"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.leverage }}</label><input id="c-lev" type="number" step="1" value="1"></div>
+    </div>
+    <div class="pseo-calc-results">
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_risk }}</div><div class="pseo-calc-out-val" id="o-1">$100.00</div></div>
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_units }}</div><div class="pseo-calc-out-val" id="o-2">20.00</div></div>
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_notional }}</div><div class="pseo-calc-out-val" id="o-3">$2,000.00</div></div>
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_margin }}</div><div class="pseo-calc-out-val" id="o-4">$2,000.00</div></div>
+    </div>
+    {% elif calc_spec.kind == 'risk_reward' %}
+    <div class="pseo-calc-grid">
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.entry }}</label><input id="c-entry" type="number" step="any" value="100"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.stop }}</label><input id="c-stop" type="number" step="any" value="95"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.target }}</label><input id="c-target" type="number" step="any" value="115"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.win_rate }}</label><input id="c-wr" type="number" step="1" value="45"></div>
+    </div>
+    <div class="pseo-calc-results">
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_rr }}</div><div class="pseo-calc-out-val" id="o-1">1 : 3.00</div></div>
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_be }}</div><div class="pseo-calc-out-val" id="o-2">25.0%</div></div>
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_exp }}</div><div class="pseo-calc-out-val" id="o-3">+0.80R</div></div>
+    </div>
+    {% elif calc_spec.kind == 'leverage' %}
+    <div class="pseo-calc-grid">
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.account }}</label><input id="c-account" type="number" step="any" value="2000"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.entry }}</label><input id="c-entry" type="number" step="any" value="50000"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.leverage }}</label><input id="c-lev" type="number" step="1" value="5"></div>
+    </div>
+    <div class="pseo-calc-results">
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_notional }}</div><div class="pseo-calc-out-val" id="o-1">$10,000.00</div></div>
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_liq }}</div><div class="pseo-calc-out-val" id="o-2">$40,250.00</div></div>
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">1% Move PnL</div><div class="pseo-calc-out-val" id="o-3">$100.00</div></div>
+    </div>
+    {% elif calc_spec.kind == 'dca' %}
+    <div class="pseo-calc-grid">
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.qty1 }}</label><input id="c-q1" type="number" step="any" value="10"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.price1 }}</label><input id="c-p1" type="number" step="any" value="120"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.qty2 }}</label><input id="c-q2" type="number" step="any" value="15"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.price2 }}</label><input id="c-p2" type="number" step="any" value="90"></div>
+    </div>
+    <div class="pseo-calc-results">
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_avg }}</div><div class="pseo-calc-out-val" id="o-1">$102.00</div></div>
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_total }}</div><div class="pseo-calc-out-val" id="o-2">$2,550.00</div></div>
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_units }}</div><div class="pseo-calc-out-val" id="o-3">25.00</div></div>
+    </div>
+    {% elif calc_spec.kind == 'zscore' %}
+    <div class="pseo-calc-grid">
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.spread }}</label><input id="c-spread" type="number" step="any" value="1.42"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.mean }}</label><input id="c-mean" type="number" step="any" value="1.20"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.std }}</label><input id="c-std" type="number" step="any" value="0.10"></div>
+    </div>
+    <div class="pseo-calc-results">
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_z }}</div><div class="pseo-calc-out-val" id="o-1">+2.20</div></div>
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_regime }}</div><div class="pseo-calc-out-val" id="o-2" style="font-size:15px;">Extreme (+2 sigma)</div></div>
+    </div>
+    {% elif calc_spec.kind == 'correlation' %}
+    <div class="pseo-calc-grid">
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.series_a }}</label><input id="c-sa" type="text" value="1.2, -0.5, 2.1, 0.8, -1.4, 1.9, 0.4"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.series_b }}</label><input id="c-sb" type="text" value="1.0, -0.3, 1.8, 0.9, -1.1, 1.5, 0.5"></div>
+    </div>
+    <div class="pseo-calc-results">
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_corr }}</div><div class="pseo-calc-out-val" id="o-1">0.98</div></div>
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_r2 }}</div><div class="pseo-calc-out-val" id="o-2">96.0%</div></div>
+    </div>
+    {% elif calc_spec.kind == 'drawdown' %}
+    <div class="pseo-calc-grid">
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.drawdown }}</label><input id="c-dd" type="number" step="1" value="25"></div>
+    </div>
+    <div class="pseo-calc-results">
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_rec }}</div><div class="pseo-calc-out-val" id="o-1">+33.33%</div></div>
+    </div>
+    {% elif calc_spec.kind == 'kelly' %}
+    <div class="pseo-calc-grid">
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.win_rate }}</label><input id="c-wr" type="number" step="1" value="55"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.out_rr }} (R)</label><input id="c-rr" type="number" step="0.1" value="1.8"></div>
+    </div>
+    <div class="pseo-calc-results">
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_kelly }}</div><div class="pseo-calc-out-val" id="o-1">30.0% / 15.0%</div></div>
+    </div>
+    {% elif calc_spec.kind == 'sharpe' %}
+    <div class="pseo-calc-grid">
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.ann_ret }}</label><input id="c-ret" type="number" step="0.5" value="22"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.rf }}</label><input id="c-rf" type="number" step="0.1" value="4.5"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.vol }}</label><input id="c-vol" type="number" step="0.5" value="14"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.down_vol }}</label><input id="c-dvol" type="number" step="0.5" value="9.5"></div>
+    </div>
+    <div class="pseo-calc-results">
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_sharpe }}</div><div class="pseo-calc-out-val" id="o-1">1.25 / 1.84</div></div>
+    </div>
+    {% elif calc_spec.kind == 'compounding' %}
+    <div class="pseo-calc-grid">
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.account }}</label><input id="c-account" type="number" step="any" value="5000"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.monthly }}</label><input id="c-monthly" type="number" step="any" value="500"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.years }}</label><input id="c-years" type="number" step="1" value="10"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.cagr }}</label><input id="c-cagr" type="number" step="0.5" value="10"></div>
+    </div>
+    <div class="pseo-calc-results">
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">{{ calc_spec.ui.out_fv }}</div><div class="pseo-calc-out-val" id="o-1">$115,957.00</div></div>
+    </div>
+    {% else %}
+    <div class="pseo-calc-grid">
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.entry }}</label><input id="c-entry" type="number" step="any" value="100"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.target }}</label><input id="c-target" type="number" step="any" value="128"></div>
+        <div class="pseo-calc-field"><label>{{ calc_spec.ui.qty1 }}</label><input id="c-q1" type="number" step="any" value="50"></div>
+    </div>
+    <div class="pseo-calc-results">
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">Net Profit ($)</div><div class="pseo-calc-out-val" id="o-1">+$1,400.00</div></div>
+        <div class="pseo-calc-out"><div class="pseo-calc-out-lbl">ROI (%)</div><div class="pseo-calc-out-val" id="o-2">+28.00%</div></div>
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+
+{% if screener_rows and (screener_rows.visible or screener_rows.locked) %}
+<section class="seo-section">
+    <h2>{{ page.h1_title }}</h2>
+    <p style="color:var(--seo-muted); font-size:14px; margin-top:0;">{{ ui.pairs_table_note }}</p>
+    <div class="seo-table-wrap">
+        <table class="seo-table pseo-screener-table">
+            <thead>
+                <tr>
+                    <th>{{ ui.col_pair }}</th>
+                    <th>{{ ui.col_corr }}</th>
+                    <th>{{ ui.col_z }}</th>
+                    <th>{{ ui.col_hl }}</th>
+                    <th>{{ ui.col_wr }}</th>
+                    <th>{{ ui.col_pnl }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in screener_rows.visible %}
+                <tr>
+                    <td class="seo-mono"><strong>{{ p.a_short }} / {{ p.b_short }}</strong></td>
+                    <td class="seo-mono">{{ "%.2f"|format(p.corr or 0) }}</td>
+                    <td class="seo-mono {{ 'pos' if (p.z_now or 0) <= -2 else ('neg' if (p.z_now or 0) >= 2 else '') }}">{{ "%+.2f"|format(p.z_now or 0) }}</td>
+                    <td class="seo-mono">{{ p.halflife or '—' }}{{ ui.days_short }}</td>
+                    <td class="seo-mono">{% if p.backtest_win_rate is not none %}{{ "%.0f"|format(p.backtest_win_rate) }}%{% else %}—{% endif %}</td>
+                    <td class="seo-mono">{% if p.backtest_avg_net_pnl_pct is not none %}{{ "%+.2f"|format(p.backtest_avg_net_pnl_pct) }}%{% else %}—{% endif %}</td>
+                </tr>
+                {% endfor %}
+                {% for p in screener_rows.locked %}
+                <tr class="pseo-blur-row" aria-hidden="true">
+                    <td class="seo-mono"><strong>{{ p.a_short }} / {{ p.b_short }}</strong></td>
+                    <td class="seo-mono">{{ "%.2f"|format(p.corr or 0) }}</td>
+                    <td class="seo-mono">{{ "%+.2f"|format(p.z_now or 0) }}</td>
+                    <td class="seo-mono">{{ p.halflife or '—' }}{{ ui.days_short }}</td>
+                    <td class="seo-mono">68%</td>
+                    <td class="seo-mono">+2.45%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="pseo-paywall-card">
+        <div>
+            <div style="font-size:11px; font-weight:700; color:var(--seo-accent); letter-spacing:0.06em;">{{ content.copy.paywall_badge }}</div>
+            <div style="font-size:17px; font-weight:700; margin-top:4px;">{{ content.copy.paywall_title }}</div>
+            <div style="font-size:13px; color:var(--seo-muted); margin-top:4px;">{{ content.copy.paywall_desc }}</div>
+        </div>
+        <a class="seo-cta-btn" href="/app?lang=en">{{ content.copy.paywall_cta }} →</a>
+    </div>
+</section>
+{% endif %}
+
+{% if live and live.asset_stats %}
+{% set st = live.asset_stats %}
+<section class="seo-metrics-grid">
+    <div class="seo-metric-card">
+        <div class="seo-metric-value">{{ st.close_fmt }}</div>
+        <div class="seo-metric-label">{{ ui.metric_close }}</div>
+    </div>
+    {% if st.ret_7d is not none %}
+    <div class="seo-metric-card">
+        <div class="seo-metric-value {{ 'pos' if st.ret_7d >= 0 else 'neg' }}">{{ "%+.2f"|format(st.ret_7d) }}%</div>
+        <div class="seo-metric-label">{{ ui.metric_ret7 }}</div>
+    </div>
+    {% endif %}
+    {% if st.vol_ann_pct is not none %}
+    <div class="seo-metric-card">
+        <div class="seo-metric-value">{{ "%.1f"|format(st.vol_ann_pct) }}%</div>
+        <div class="seo-metric-label">{{ ui.metric_vol }}</div>
+    </div>
+    {% endif %}
+</section>
+
+{% if live.sparkline %}
+<section class="seo-section">
+    <div class="seo-chart-box">
+        <div style="font-size:13px; color:var(--seo-muted); margin-bottom:8px;">{{ ui.chart_caption }} ({{ live.sparkline.start_date }} — {{ live.sparkline.end_date }})</div>
+        <svg viewBox="0 0 600 120" width="100%" height="120" role="img" aria-label="{{ page.h1_title }}">
+            <defs>
+                <linearGradient id="pseoChartFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#10b981" stop-opacity="0.30"/>
+                    <stop offset="100%" stop-color="#10b981" stop-opacity="0.0"/>
+                </linearGradient>
+            </defs>
+            <polygon points="{{ live.sparkline.area }}" fill="url(#pseoChartFill)"/>
+            <polyline points="{{ live.sparkline.polyline }}" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+    </div>
+</section>
+{% endif %}
+{% endif %}
+
+{% if pairs %}
+<section class="seo-section">
+    <h2>{{ ui.pairs_table_title }}</h2>
+    <div class="seo-table-wrap">
+        <table class="seo-table">
+            <thead>
+                <tr>
+                    <th>{{ ui.col_pair }}</th>
+                    <th>{{ ui.col_corr }}</th>
+                    <th>{{ ui.col_z }}</th>
+                    <th>{{ ui.col_hl }}</th>
+                    <th>{{ ui.col_wr }}</th>
+                    <th>{{ ui.col_status }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in pairs %}
+                <tr>
+                    <td class="seo-mono"><strong>{{ p.a_short }} / {{ p.b_short }}</strong></td>
+                    <td class="seo-mono">{{ "%.2f"|format(p.corr or 0) }}</td>
+                    <td class="seo-mono {{ 'pos' if (p.z_now or 0) <= -2 else ('neg' if (p.z_now or 0) >= 2 else '') }}">{{ "%+.2f"|format(p.z_now or 0) }}</td>
+                    <td class="seo-mono">{{ p.halflife or '—' }}{{ ui.days_short }}</td>
+                    <td class="seo-mono">{% if p.backtest_win_rate is not none %}{{ "%.0f"|format(p.backtest_win_rate) }}%{% else %}—{% endif %}</td>
+                    <td>{{ p.status_label }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+<section class="seo-section">
+    <h2>{{ content.copy.method_h2 }}</h2>
+    <p>{{ content.method_p1 }}</p>
+    <p>{{ content.method_p2 }}</p>
+</section>
+
+<section class="seo-section">
+    <h2>{{ ui.faq_title }}</h2>
+    <div class="seo-faq-list">
+        {% for item in content.faqs %}
+        <details class="seo-faq-item" {% if loop.first %}open{% endif %}>
+            <summary>{{ item.q }}</summary>
+            <p>{{ item.a }}</p>
+        </details>
+        {% endfor %}
+    </div>
+</section>
+
+{% if related_pages %}
+<section class="seo-section">
+    <h2>{{ ui.related_title }}</h2>
+    <div class="seo-cards-grid">
+        {% for r in related_pages %}
+        <a class="seo-card" href="{{ r.url_path }}">
+            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ r.page_layer }}</div>
+            <div class="seo-card-title">{{ r.h1_title }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if bofu_links %}
+<section class="seo-section">
+    <h2>{{ ui.sec_guides }}</h2>
+    <div class="seo-cards-grid">
+        {% for b in bofu_links %}
+        <a class="seo-card" href="{{ b.url_path }}">
+            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ b.funnel_stage }}</div>
+            <div class="seo-card-title">{{ b.title }}</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<p class="seo-disclaimer">{{ ui.disclaimer }}</p>
+
+{% if calc_spec %}
+<script>
+(function() {
+    var root = document.getElementById('meanx-calc');
+    if (!root) return;
+    var kind = root.getAttribute('data-calc-kind');
+    var num = function(id) { var el = document.getElementById(id); return el ? (parseFloat(el.value) || 0) : 0; };
+    var set = function(id, val) { var el = document.getElementById(id); if (el) el.textContent = val; };
+    var fmtUsd = function(v) { return '$' + (isFinite(v) ? v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '0.00'); };
+
+    function compute() {
+        if (kind === 'position_size') {
+            var acc = num('c-account'), rpct = num('c-risk'), ent = num('c-entry'), stp = num('c-stop'), lev = Math.max(1, num('c-lev'));
+            var riskUsd = acc * (rpct / 100);
+            var dist = Math.abs(ent - stp);
+            var units = dist > 0 ? riskUsd / dist : 0;
+            var notional = units * ent;
+            set('o-1', fmtUsd(riskUsd));
+            set('o-2', units.toFixed(4).replace(/\.?0+$/, '') || '0');
+            set('o-3', fmtUsd(notional));
+            set('o-4', fmtUsd(notional / lev));
+        } else if (kind === 'risk_reward') {
+            var ent = num('c-entry'), stp = num('c-stop'), tgt = num('c-target'), wr = num('c-wr') / 100;
+            var risk = Math.abs(ent - stp), rew = Math.abs(tgt - ent);
+            var rr = risk > 0 ? rew / risk : 0;
+            var be = rr > 0 ? (1 / (1 + rr)) * 100 : 100;
+            var exp = (wr * rr) - (1 - wr);
+            set('o-1', '1 : ' + rr.toFixed(2));
+            set('o-2', be.toFixed(1) + '%');
+            set('o-3', (exp >= 0 ? '+' : '') + exp.toFixed(2) + 'R');
+        } else if (kind === 'leverage') {
+            var acc = num('c-account'), ent = num('c-entry'), lev = Math.max(1, num('c-lev'));
+            var notional = acc * lev;
+            var liq = ent * (1 - (1 / lev) + 0.005);
+            set('o-1', fmtUsd(notional));
+            set('o-2', fmtUsd(Math.max(0, liq)));
+            set('o-3', fmtUsd(notional * 0.01));
+        } else if (kind === 'dca') {
+            var q1 = num('c-q1'), p1 = num('c-p1'), q2 = num('c-q2'), p2 = num('c-p2');
+            var totQ = q1 + q2, totC = (q1 * p1) + (q2 * p2);
+            set('o-1', fmtUsd(totQ > 0 ? totC / totQ : 0));
+            set('o-2', fmtUsd(totC));
+            set('o-3', totQ.toFixed(2));
+        } else if (kind === 'zscore') {
+            var sp = num('c-spread'), mn = num('c-mean'), sd = num('c-std');
+            var z = sd > 0 ? (sp - mn) / sd : 0;
+            set('o-1', (z >= 0 ? '+' : '') + z.toFixed(2));
+            var reg = Math.abs(z) >= 2 ? 'Extreme (+/-2 sigma)' : (Math.abs(z) >= 1 ? 'Elevated (+/-1 sigma)' : 'Neutral Equilibrium');
+            set('o-2', reg);
+        } else if (kind === 'correlation') {
+            var parseArr = function(id) { return (document.getElementById(id).value || '').split(',').map(function(x){return parseFloat(x.trim());}).filter(function(x){return !isNaN(x);}); };
+            var a = parseArr('c-sa'), b = parseArr('c-sb');
+            var n = Math.min(a.length, b.length);
+            if (n < 2) { set('o-1', '0.00'); set('o-2', '0.0%'); return; }
+            var ma = 0, mb = 0;
+            for (var i=0; i<n; i++) { ma += a[i]; mb += b[i]; }
+            ma /= n; mb /= n;
+            var numr = 0, da = 0, db = 0;
+            for (var j=0; j<n; j++) { numr += (a[j]-ma)*(b[j]-mb); da += Math.pow(a[j]-ma,2); db += Math.pow(b[j]-mb,2); }
+            var r = (da > 0 && db > 0) ? numr / Math.sqrt(da * db) : 0;
+            set('o-1', r.toFixed(3));
+            set('o-2', (r * r * 100).toFixed(1) + '%');
+        } else if (kind === 'drawdown') {
+            var dd = Math.min(99.9, Math.max(0, num('c-dd')));
+            var rec = dd > 0 ? ((1 / (1 - dd / 100)) - 1) * 100 : 0;
+            set('o-1', '+' + rec.toFixed(2) + '%');
+        } else if (kind === 'kelly') {
+            var w = num('c-wr') / 100, rr = Math.max(0.01, num('c-rr'));
+            var k = Math.max(0, (w - (1 - w) / rr) * 100);
+            set('o-1', k.toFixed(1) + '% / ' + (k / 2).toFixed(1) + '%');
+        } else if (kind === 'sharpe') {
+            var r = num('c-ret'), rf = num('c-rf'), v = Math.max(0.01, num('c-vol')), dv = Math.max(0.01, num('c-dvol'));
+            set('o-1', ((r - rf) / v).toFixed(2) + ' / ' + ((r - rf) / dv).toFixed(2));
+        } else if (kind === 'compounding') {
+            var p0 = num('c-account'), m = num('c-monthly'), y = Math.max(0, num('c-years')), cagr = num('c-cagr') / 100;
+            var r = cagr / 12, n = y * 12;
+            var fv = r > 0 ? (p0 * Math.pow(1 + r, n) + m * ((Math.pow(1 + r, n) - 1) / r)) : (p0 + m * n);
+            set('o-1', fmtUsd(fv));
+        } else {
+            var ent = num('c-entry'), tgt = num('c-target'), q = num('c-q1');
+            var pnl = (tgt - ent) * q, roi = ent > 0 ? ((tgt - ent) / ent) * 100 : 0;
+            set('o-1', (pnl >= 0 ? '+' : '-') + fmtUsd(Math.abs(pnl)));
+            set('o-2', (roi >= 0 ? '+' : '') + roi.toFixed(2) + '%');
+        }
+    }
+
+    var inputs = root.querySelectorAll('input');
+    var defaults = [];
+    inputs.forEach(function(inp, idx) {
+        defaults[idx] = inp.value;
+        inp.addEventListener('input', compute);
+    });
+    var resetBtn = document.getElementById('calc-reset-btn');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function() {
+            inputs.forEach(function(inp, idx) { inp.value = defaults[idx]; });
+            compute();
+        });
+    }
+    compute();
+})();
+</script>
+{% endif %}
+{% endblock %}

@@ -12,6 +12,20 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 
 from app.api.seo import _base_url, _organization_ld
+from app.config import get_settings
+from app.core.intl_pseo import (
+    PSEO_LOCALES,
+    build_bofu_content,
+    build_pseo_content,
+    get_bofu_article_by_path,
+    get_calculator_spec,
+    get_pseo_by_locale_and_layer,
+    get_pseo_page_by_path,
+    get_pseo_sitemap_urls,
+    get_related_pseo,
+    get_screener_preview_rows,
+    list_bofu_articles,
+)
 from app.core.seo import get_live_market_enrichment
 from app.core.seo_intl_guides import get_intl_guide, list_intl_guides
 from app.core.seo_intl_i18n import (
@@ -240,6 +254,13 @@ async def sitemap_intl_locale(request: Request, locale: str):
     for p in top_pairs:
         urls.append((f"{base}/{loc}/lab/pair/{p['pair_slug']}", "0.7", "daily"))
 
+    seen = {u for u, _, _ in urls}
+    for path, prio, freq in await get_pseo_sitemap_urls(loc):
+        full = f"{base}{path}"
+        if full not in seen:
+            seen.add(full)
+            urls.append((full, prio, freq))
+
     body = "\n".join(
         f"  <url><loc>{xml_escape(u)}</loc><lastmod>{today}</lastmod><changefreq>{freq}</changefreq><priority>{prio}</priority></url>"
         for u, prio, freq in urls
@@ -260,6 +281,9 @@ async def intl_landing(request: Request, locale: str):
     base = _base_url(request)
     top_pairs = (await get_top_intl_pairs(limit_crypto=6, limit_stocks=4))[:8]
     guides = list_intl_guides(loc)
+    p0_calculators = await get_pseo_by_locale_and_layer(loc, "Trading Calculator", limit=10)
+    p0_screeners = await get_pseo_by_locale_and_layer(loc, "Quant Screener", limit=8)
+    bofu_articles = (await list_bofu_articles(loc))[:6]
 
     app_ld = {
         "@context": "https://schema.org",
@@ -291,6 +315,9 @@ async def intl_landing(request: Request, locale: str):
             "guides": guides,
             "featured_crypto": list(CRYPTO_CATALOG.values())[:12],
             "featured_stocks": list(STOCK_CATALOG.values())[:12],
+            "p0_calculators": p0_calculators,
+            "p0_screeners": p0_screeners,
+            "bofu_articles": bofu_articles,
         },
     )
 
@@ -671,5 +698,272 @@ async def intl_guide_detail(request: Request, locale: str, slug: str):
             "guide": guide,
             "related_links": related_links,
             "other_guides": [g for g in list_intl_guides(loc) if g["slug"] != slug],
+        },
+    )
+
+
+def _pseo_hreflang_links(base: str, subpath: str) -> list[dict[str, str]]:
+    clean = subpath if subpath.startswith("/") else f"/{subpath}"
+    links = [
+        {"hreflang": LOCALE_CONFIG[loc]["hreflang"], "href": f"{base}/{loc}{clean}"}
+        for loc in PSEO_LOCALES
+    ]
+    links.append({"hreflang": "x-default", "href": f"{base}/en{clean}"})
+    return links
+
+
+async def _render_pseo_page(request: Request, locale: str, subpath: str) -> HTMLResponse:
+    loc, cfg, ui = _require_locale(locale)
+    if loc not in PSEO_LOCALES:
+        raise HTTPException(status_code=404, detail="pSEO locale not available")
+
+    clean_sub = subpath if subpath.startswith("/") else f"/{subpath}"
+    full_path = f"/{loc}{clean_sub}"
+    page = await get_pseo_page_by_path(full_path)
+    if page is None:
+        raise HTTPException(status_code=404, detail="pSEO page not found")
+
+    base = _base_url(request)
+    canonical = f"{base}{full_path}"
+    is_published = page["priority_rank"] <= get_settings().intl_pseo_max_priority
+    robots_meta = "index, follow" if is_published else "noindex, follow"
+    content = build_pseo_content(page, loc)
+
+    live = None
+    clean_pairs: list[dict[str, Any]] = []
+    if page.get("db_ticker") and page.get("db_market"):
+        live = await get_live_market_enrichment(page["db_ticker"], page["db_market"], page["db_market"])
+        for p in live.get("pairs") or []:
+            cp = dict(p)
+            cp["pair_slug"] = _pair_slug(cp["ticker_a"], cp["ticker_b"])
+            cp["a_short"] = cp["ticker_a"].split("/")[0]
+            cp["b_short"] = cp["ticker_b"].split("/")[0]
+            cp["status_label"] = ui["status_coint"] if bool(cp.get("is_coint")) else ui["status_non_coint"]
+            clean_pairs.append(cp)
+
+    calc_spec = get_calculator_spec(full_path, loc) if page["page_layer"] == "Trading Calculator" else None
+    screener_rows = (
+        await get_screener_preview_rows(page)
+        if page["page_layer"] == "Quant Screener"
+        else None
+    )
+    related_pages = await get_related_pseo(page, limit=8)
+
+    today_iso = datetime.now(timezone.utc).date().isoformat()
+    date_modified = (
+        live["asset_stats"]["date"]
+        if live and live.get("asset_stats") and live["asset_stats"].get("date")
+        else today_iso
+    )
+
+    breadcrumbs_ld = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "MEANX", "item": f"{base}/{loc}/"},
+            {"@type": "ListItem", "position": 2, "name": page["page_layer"], "item": f"{base}/{loc}/lab"},
+            {"@type": "ListItem", "position": 3, "name": page["h1_title"], "item": canonical},
+        ],
+    }
+    article_ld = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": page["h1_title"],
+        "description": content["meta_desc"],
+        "inLanguage": cfg["html_lang"],
+        "datePublished": "2026-12-11",
+        "dateModified": date_modified,
+        "image": f"{base}/static/img/og-meanx.png",
+        "author": {"@type": "Organization", "name": "MEANX", "@id": f"{base}/#organization"},
+        "publisher": {"@type": "Organization", "name": "MEANX", "@id": f"{base}/#organization"},
+        "mainEntityOfPage": canonical,
+    }
+    faq_ld = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": item["q"],
+                "acceptedAnswer": {"@type": "Answer", "text": item["a"]},
+            }
+            for item in content["faqs"]
+        ],
+    }
+
+    return templates.TemplateResponse(
+        request,
+        "intl/pseo_page.html",
+        {
+            "request": request,
+            "intl_locale": loc,
+            "cfg": cfg,
+            "ui": ui,
+            "all_locales": {k: LOCALE_CONFIG[k] for k in PSEO_LOCALES},
+            "base_url": base,
+            "canonical_url": canonical,
+            "hreflangs": _pseo_hreflang_links(base, clean_sub),
+            "subpath": clean_sub,
+            "robots_meta": robots_meta,
+            "org_ld": _organization_ld(base),
+            "breadcrumbs_ld": json.dumps(breadcrumbs_ld, ensure_ascii=False),
+            "article_ld": json.dumps(article_ld, ensure_ascii=False),
+            "faq_ld": json.dumps(faq_ld, ensure_ascii=False),
+            "page": page,
+            "content": content,
+            "live": live,
+            "pairs": clean_pairs,
+            "calc_spec": calc_spec,
+            "screener_rows": screener_rows,
+            "related_pages": related_pages,
+            "date_modified": date_modified,
+            "bofu_links": (await list_bofu_articles(loc))[:3],
+        },
+    )
+
+
+@router.get("/{locale}/calculators/{slug}", response_class=HTMLResponse)
+async def intl_pseo_calculator(request: Request, locale: str, slug: str):
+    return await _render_pseo_page(request, locale, f"/calculators/{slug.lower()}")
+
+
+@router.get("/{locale}/screeners/{slug}", response_class=HTMLResponse)
+async def intl_pseo_screener(request: Request, locale: str, slug: str):
+    return await _render_pseo_page(request, locale, f"/screeners/{slug.lower()}")
+
+
+@router.get("/{locale}/stocks/{ticker}", response_class=HTMLResponse)
+async def intl_pseo_stock(request: Request, locale: str, ticker: str):
+    return await _render_pseo_page(request, locale, f"/stocks/{ticker.lower()}")
+
+
+@router.get("/{locale}/stocks/{ticker}/{mode}", response_class=HTMLResponse)
+async def intl_pseo_stock_mode(request: Request, locale: str, ticker: str, mode: str):
+    return await _render_pseo_page(request, locale, f"/stocks/{ticker.lower()}/{mode.lower()}")
+
+
+@router.get("/{locale}/crypto/{symbol}", response_class=HTMLResponse)
+async def intl_pseo_crypto(request: Request, locale: str, symbol: str):
+    return await _render_pseo_page(request, locale, f"/crypto/{symbol.lower()}")
+
+
+@router.get("/{locale}/crypto/{symbol}/{mode}", response_class=HTMLResponse)
+async def intl_pseo_crypto_mode(request: Request, locale: str, symbol: str, mode: str):
+    return await _render_pseo_page(request, locale, f"/crypto/{symbol.lower()}/{mode.lower()}")
+
+
+@router.get("/{locale}/pairs/{pair_slug}", response_class=HTMLResponse)
+async def intl_pseo_pair(request: Request, locale: str, pair_slug: str):
+    return await _render_pseo_page(request, locale, f"/pairs/{pair_slug.lower()}")
+
+
+@router.get("/{locale}/blog", response_class=HTMLResponse)
+async def intl_bofu_blog_index(request: Request, locale: str):
+    loc, cfg, ui = _require_locale(locale)
+    if loc not in PSEO_LOCALES:
+        raise HTTPException(status_code=404, detail="Blog locale not available")
+    base = _base_url(request)
+    articles = await list_bofu_articles(loc)
+    p0_calcs = await get_pseo_by_locale_and_layer(loc, "Trading Calculator", limit=6)
+    p0_screeners = await get_pseo_by_locale_and_layer(loc, "Quant Screener", limit=6)
+    from app.core.intl_pseo import BOFU_UI
+
+    return templates.TemplateResponse(
+        request,
+        "intl/bofu_index.html",
+        {
+            "request": request,
+            "intl_locale": loc,
+            "cfg": cfg,
+            "ui": ui,
+            "bui": BOFU_UI[loc],
+            "all_locales": {k: LOCALE_CONFIG[k] for k in PSEO_LOCALES},
+            "base_url": base,
+            "canonical_url": f"{base}/{loc}/blog",
+            "hreflangs": _pseo_hreflang_links(base, "/blog"),
+            "subpath": "/blog",
+            "org_ld": _organization_ld(base),
+            "articles": articles,
+            "p0_calcs": p0_calcs,
+            "p0_screeners": p0_screeners,
+        },
+    )
+
+
+@router.get("/{locale}/blog/{slug}", response_class=HTMLResponse)
+async def intl_bofu_blog_detail(request: Request, locale: str, slug: str):
+    loc, cfg, ui = _require_locale(locale)
+    if loc not in PSEO_LOCALES:
+        raise HTTPException(status_code=404, detail="Blog locale not available")
+    subpath = f"/blog/{slug.lower()}"
+    row = await get_bofu_article_by_path(f"/{loc}{subpath}")
+    if row is None:
+        raise HTTPException(status_code=404, detail="Article not found")
+
+    base = _base_url(request)
+    canonical = f"{base}/{loc}{subpath}"
+    article = build_bofu_content(row, loc)
+    all_articles = await list_bofu_articles(loc)
+    other_articles = [a for a in all_articles if a["slug"] != row["slug"]][:6]
+    p0_calcs = await get_pseo_by_locale_and_layer(loc, "Trading Calculator", limit=4)
+    p0_screeners = await get_pseo_by_locale_and_layer(loc, "Quant Screener", limit=4)
+
+    breadcrumbs_ld = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "MEANX", "item": f"{base}/{loc}/"},
+            {"@type": "ListItem", "position": 2, "name": "Blog", "item": f"{base}/{loc}/blog"},
+            {"@type": "ListItem", "position": 3, "name": article["title"], "item": canonical},
+        ],
+    }
+    article_ld = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": article["title"],
+        "description": article["meta_desc"],
+        "inLanguage": cfg["html_lang"],
+        "datePublished": article["updated_at"],
+        "dateModified": article["updated_at"],
+        "image": f"{base}/static/img/og-meanx.png",
+        "author": {"@type": "Organization", "name": "MEANX", "@id": f"{base}/#organization"},
+        "publisher": {"@type": "Organization", "name": "MEANX", "@id": f"{base}/#organization"},
+        "mainEntityOfPage": canonical,
+    }
+    faq_ld = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": item["q"],
+                "acceptedAnswer": {"@type": "Answer", "text": item["a"]},
+            }
+            for item in article["faqs"]
+        ],
+    }
+
+    return templates.TemplateResponse(
+        request,
+        "intl/bofu_article.html",
+        {
+            "request": request,
+            "intl_locale": loc,
+            "cfg": cfg,
+            "ui": ui,
+            "all_locales": {k: LOCALE_CONFIG[k] for k in PSEO_LOCALES},
+            "base_url": base,
+            "canonical_url": canonical,
+            "hreflangs": _pseo_hreflang_links(base, subpath),
+            "subpath": subpath,
+            "org_ld": _organization_ld(base),
+            "breadcrumbs_ld": json.dumps(breadcrumbs_ld, ensure_ascii=False),
+            "article_ld": json.dumps(article_ld, ensure_ascii=False),
+            "faq_ld": json.dumps(faq_ld, ensure_ascii=False),
+            "row": row,
+            "article": article,
+            "other_articles": other_articles,
+            "p0_calcs": p0_calcs,
+            "p0_screeners": p0_screeners,
         },
     )

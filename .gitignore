@@ -57,6 +57,7 @@ Thumbs.db
 # Database files
 *.db
 !cryptoscope/data/seo.db
+!cryptoscope/data/intl_pseo.db
 *.db-journal
 *.db-wal
 
