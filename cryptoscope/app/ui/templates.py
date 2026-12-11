@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 from fastapi.templating import Jinja2Templates
 
 from app.access import is_admin_user
@@ -27,6 +29,9 @@ def product_context(request):
         "translations": TRANSLATIONS.get(locale, {}),
         "enabled_markets": enabled_markets,
         "is_admin": is_admin_user(user),
+        "short_term_lab_enabled": (
+            os.getenv("SHORT_TERM_LAB_ENABLED", "true").lower() == "true"
+        ),
         "market_names": {
             "crypto": "Crypto",
             "stocks": "Акции/ETF",

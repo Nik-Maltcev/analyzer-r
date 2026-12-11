@@ -71,7 +71,7 @@
                 <i class="tab-icon" data-lucide="radar"></i><span>Alpha</span>
             </a>
             #}
-            {% if is_admin %}
+            {% if is_admin and short_term_lab_enabled %}
             <a href="#" class="nav-tab" data-tab="short-term" hx-get="/tab/short-term" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-sync="#main-content:replace">
                 <i class="tab-icon" data-lucide="timer-reset"></i><span>Short-Term</span>
             </a>
