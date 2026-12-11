@@ -132,6 +132,31 @@
 
     <main class="seo-container">
         {% block content %}{% endblock %}
+
+        {% set _pw = {
+            'en': {'badge': 'LIMITED OFFER · -30% FIRST MONTH', 'title': 'Unlock full MEANX Quant Terminal — 30% off your 1st month', 'desc': 'Full Engle-Granger cointegration screener, 4,600+ daily pairs, live Z-score alerts, and 70/30 out-of-sample backtests.', 'old': '$9.90', 'new': '$6.93', 'cta': 'Claim 30% Off Now'},
+            'de': {'badge': 'SONDERANGEBOT · -30% ERSTER MONAT', 'title': 'Vollen Zugang zum MEANX Quant-Terminal — 30% Rabatt im 1. Monat', 'desc': 'Engle-Granger-Kointegrations-Screener, 4.600+ Paare täglich, Live-Z-Score-Alerts und 70/30 Out-of-Sample-Backtests.', 'old': '€9.90', 'new': '€6.93', 'cta': '30% Rabatt sichern'},
+            'fr': {'badge': 'OFFRE SPÉCIALE · -30% LE 1ER MOIS', 'title': 'Débloquez le Terminal Quant MEANX — -30% sur votre 1er mois', 'desc': 'Screener de cointégration complet, 4 600+ paires par jour, alertes Z-score en direct et backtests out-of-sample 70/30.', 'old': '€9.90', 'new': '€6.93', 'cta': 'Profiter de -30%'},
+            'es': {'badge': 'OFERTA ESPECIAL · -30% PRIMER MES', 'title': 'Desbloquea el Terminal Quant MEANX — 30% dto. el 1er mes', 'desc': 'Screener completo de cointegración, 4 600+ pares diarios, alertas Z-score en vivo y backtests out-of-sample 70/30.', 'old': '€9.90', 'new': '€6.93', 'cta': 'Activar 30% de descuento'},
+            'pt-br': {'badge': 'OFERTA ESPECIAL · -30% NO 1º MÊS', 'title': 'Desbloqueie o Terminal Quant MEANX — 30% OFF no 1º mês', 'desc': 'Screener completo de cointegração (Cripto, EUA e Brasil B3), alertas Z-score ao vivo e backtests out-of-sample 70/30.', 'old': '$9.90', 'new': '$6.93', 'cta': 'Garantir 30% OFF'},
+        }[intl_locale] | default({'badge': 'LIMITED OFFER · -30% FIRST MONTH', 'title': 'Unlock full MEANX Quant Terminal — 30% off your 1st month', 'desc': 'Full Engle-Granger cointegration screener, 4,600+ daily pairs, live Z-score alerts, and 70/30 out-of-sample backtests.', 'old': '$9.90', 'new': '$6.93', 'cta': 'Claim 30% Off Now'}) %}
+        <section id="seo-promo-paywall"
+                 style="margin:32px 0 12px;padding:22px 24px;border-radius:14px;border:1px solid rgba(16,185,129,0.38);background:linear-gradient(135deg,rgba(16,185,129,0.13),rgba(7,12,15,0.95));display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+            <div style="flex:1 1 320px;">
+                <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:var(--seo-accent);">{{ _pw.badge }}</div>
+                <h2 style="margin:6px 0 6px;font-size:20px;line-height:1.3;">{{ _pw.title }}</h2>
+                <p style="margin:0;font-size:13px;color:var(--seo-muted);line-height:1.5;">{{ _pw.desc }}</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+                <div style="text-align:right;font-family:'JetBrains Mono',monospace;">
+                    <span style="font-size:13px;color:var(--seo-muted);text-decoration:line-through;margin-right:6px;">{{ _pw.old }}</span>
+                    <strong style="font-size:22px;color:var(--seo-accent);">{{ _pw.new }}</strong>
+                </div>
+                <a class="seo-cta-btn" href="/app?lang={{ 'pt-BR' if intl_locale == 'pt-br' else intl_locale }}{{ '&currency=EUR' if intl_locale in ('de', 'fr', 'es') else '' }}&checkout=month30">
+                    {{ _pw.cta }} →
+                </a>
+            </div>
+        </section>
     </main>
 
     <footer class="seo-footer">

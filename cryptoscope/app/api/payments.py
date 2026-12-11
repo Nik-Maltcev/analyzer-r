@@ -47,14 +47,19 @@ PAYMENT_PLANS = {
         "days": 30,
         "description": "MEANX subscription: 1 month",
     },
+    "month30": {
+        "amount": "693.00",
+        "days": 30,
+        "description": "MEANX subscription: 1st month (-30%)",
+    },
     "year": {
         "amount": "7900.00",
         "days": 365,
         "description": "MEANX subscription: 1 year",
     },
 }
-PAYPAL_PLANS = {"month", "year"}
-PUBLIC_PAYANYWAY_PLANS = {"month", "year"}
+PAYPAL_PLANS = {"month", "month30", "year"}
+PUBLIC_PAYANYWAY_PLANS = {"month", "month30", "year"}
 
 
 class PayPalOrderRequest(BaseModel):
@@ -354,13 +359,14 @@ def _paypal_plan(plan: str, currency: str | None = None) -> dict[str, str | int]
     else:
         pricing = get_subscription_pricing(profile)
     out_currency = pricing.checkout_currency
-    amount = (
-        pricing.checkout_month_amount
-        if plan == "month"
-        else pricing.checkout_year_amount
-    )
+    if plan == "month":
+        raw_amount = pricing.checkout_month_amount
+    elif plan == "month30":
+        raw_amount = str(Decimal(pricing.checkout_month_amount) * Decimal("0.70"))
+    else:
+        raw_amount = pricing.checkout_year_amount
     try:
-        amount = normalize_amount(amount, out_currency)
+        amount = normalize_amount(raw_amount, out_currency)
     except ValueError as exc:
         raise HTTPException(
             status_code=503,
@@ -462,9 +468,13 @@ async def _paypal_create_remote_order(
             "custom_id": user_id,
             "invoice_id": invoice_id,
             "description": (
-                "MEANX subscription: 1 month"
-                if plan == "month"
-                else "MEANX subscription: 1 year"
+                "MEANX subscription: 1st month (-30%)"
+                if plan == "month30"
+                else (
+                    "MEANX subscription: 1 month"
+                    if plan == "month"
+                    else "MEANX subscription: 1 year"
+                )
             ),
             "amount": {
                 "currency_code": currency,

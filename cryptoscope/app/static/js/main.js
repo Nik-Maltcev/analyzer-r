@@ -520,7 +520,7 @@ function closePayPalCheckout() {
 }
 
 async function openPayPalCheckout(plan, overrideCurrency = null) {
-    if (!['month', 'year'].includes(plan)) return;
+    if (!['month', 'month30', 'year'].includes(plan)) return;
     activePayPalPlan = plan;
     const modal = document.getElementById('paypal-checkout-modal');
     const container = document.getElementById('paypal-checkout-buttons');
@@ -551,18 +551,29 @@ async function openPayPalCheckout(plan, overrideCurrency = null) {
     }
 
     planLabel.textContent = translateUi(
-        plan === 'month' ? 'Месячный тариф' : 'Годовой тариф'
+        plan === 'month30'
+            ? 'Месячный тариф (-30%)'
+            : (plan === 'month' ? 'Месячный тариф' : 'Годовой тариф')
     );
     const curEntry = getPayPalCurrencyEntry(selectedCurrency);
-    const displayAmount = curEntry
-        ? (plan === 'month' ? curEntry.monthDisplay : curEntry.yearDisplay)
-        : (plan === 'month' ? config.monthDisplay : config.yearDisplay);
-    const checkoutAmount = curEntry
-        ? (plan === 'month' ? curEntry.monthAmount : curEntry.yearAmount)
-        : (plan === 'month' ? config.monthAmount : config.yearAmount);
-    const usesDisplay = curEntry ? true : Boolean(config.displayCurrencyAtCheckout);
+    const baseMonthAmt = Number(curEntry ? curEntry.monthAmount : config.monthAmount) || 9.9;
+    const isZeroDec = ['JPY', 'HUF', 'TWD'].includes(selectedCurrency);
+    const promoAmtStr = isZeroDec
+        ? String(Math.round(baseMonthAmt * 0.7))
+        : (baseMonthAmt * 0.7).toFixed(2);
+    const displayAmount = plan === 'month30'
+        ? `${promoAmtStr} ${selectedCurrency} (-30%)`
+        : (curEntry
+            ? (plan === 'month' ? curEntry.monthDisplay : curEntry.yearDisplay)
+            : (plan === 'month' ? config.monthDisplay : config.yearDisplay));
+    const checkoutAmount = plan === 'month30'
+        ? promoAmtStr
+        : (curEntry
+            ? (plan === 'month' ? curEntry.monthAmount : curEntry.yearAmount)
+            : (plan === 'month' ? config.monthAmount : config.yearAmount));
+    const usesDisplay = plan === 'month30' ? true : (curEntry ? true : Boolean(config.displayCurrencyAtCheckout));
     amountLabel.textContent = usesDisplay
-        ? `${displayAmount} (${selectedCurrency})`
+        ? (plan === 'month30' ? displayAmount : `${displayAmount} (${selectedCurrency})`)
         : `${displayAmount} · PayPal ${selectedCurrency} ${checkoutAmount}`;
     container.replaceChildren();
     container.classList.add('is-loading');
@@ -823,7 +834,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         openAuthModal();
         setAuthMessage('Ссылка недействительна или уже использована', 'error');
     }
-    const checkoutPlans = ['month', 'year'];
+    const checkoutPlans = ['month', 'month30', 'year'];
     if (checkoutPlans.includes(checkoutPlan)) {
         if (!authenticated) {
             openAuthModal();
