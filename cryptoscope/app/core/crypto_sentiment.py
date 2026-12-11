@@ -20,6 +20,42 @@ RSS_FEEDS: tuple[tuple[str, str], ...] = (
     ("CoinTelegraph", "https://cointelegraph.com/rss"),
 )
 
+REDDIT_SUBREDDITS: tuple[str, ...] = (
+    "CryptoCurrency",
+    "CryptoMarkets",
+    "CryptoTechnology",
+    "defi",
+    "ethtrader",
+    "ethereum",
+    "solana",
+    "BitcoinMarkets",
+    "cardano",
+    "Chainlink",
+)
+
+TWITTER_HANDLES: tuple[str, ...] = (
+    "lookonchain",
+    "spotonchain",
+    "santimentfeed",
+    "glassnode",
+    "cryptoquant_com",
+    "ArkhamIntel",
+    "nansen_ai",
+    "DefiLlama",
+    "Tokenomist_ai",
+    "MessariCrypto",
+    "coingecko",
+    "CoinMarketCap",
+    "CoinDesk",
+    "TheBlock__",
+    "Blockworks_",
+    "DLNewsInfo",
+    "decryptmedia",
+    "WuBlockchain",
+    "DefiIgnas",
+    "zachxbt",
+)
+
 FEAR_GREED_URL = "https://api.alternative.me/fng/?limit=1"
 DEFAULT_SENTIMENT_MODELS: tuple[str, ...] = (
     "deepseek/deepseek-chat",
@@ -108,6 +144,109 @@ def collect_crypto_news_items(max_per_feed: int = 14) -> tuple[list[dict[str, st
     return items, sources_ok
 
 
+def collect_reddit_items(max_per_sub: int = 5) -> tuple[list[dict[str, str]], int]:
+    """Fetch top 24h posts from crypto subreddits via official Reddit OAuth (when configured)."""
+    client_id = os.environ.get("REDDIT_CLIENT_ID", "").strip()
+    client_secret = os.environ.get("REDDIT_CLIENT_SECRET", "").strip()
+    if not client_id or not client_secret:
+        return [], 0
+
+    import base64
+    import urllib.parse
+
+    ua = os.environ.get("REDDIT_USER_AGENT", "meanx-sentiment/1.0 by meanx_pro").strip()
+    auth = base64.b64encode(f"{client_id}:{client_secret}".encode("utf-8")).decode("ascii")
+    try:
+        tok_req = urllib.request.Request(
+            "https://www.reddit.com/api/v1/access_token",
+            data=urllib.parse.urlencode({"grant_type": "client_credentials"}).encode("utf-8"),
+            headers={"Authorization": f"Basic {auth}", "User-Agent": ua},
+            method="POST",
+        )
+        with urllib.request.urlopen(tok_req, timeout=12) as resp:
+            token = json.loads(resp.read().decode("utf-8")).get("access_token")
+        if not token:
+            return [], 0
+    except Exception as exc:
+        print(f"[sentiment] Reddit OAuth token failed: {exc}")
+        return [], 0
+
+    items: list[dict[str, str]] = []
+    subs_ok = 0
+    for sub in REDDIT_SUBREDDITS:
+        try:
+            url = f"https://oauth.reddit.com/r/{sub}/top?t=day&limit={max_per_sub}"
+            req = urllib.request.Request(
+                url,
+                headers={"Authorization": f"Bearer {token}", "User-Agent": ua},
+            )
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            children = (data.get("data") or {}).get("children") or []
+            added = 0
+            for ch in children:
+                post = ch.get("data") or {}
+                title = re.sub(r"\s+", " ", str(post.get("title") or "")).strip()
+                if title:
+                    items.append({
+                        "source": f"r/{sub}",
+                        "title": title[:220],
+                        "published": "",
+                    })
+                    added += 1
+            if added:
+                subs_ok += 1
+        except Exception as exc:
+            print(f"[sentiment] Reddit r/{sub} failed: {exc}")
+    return items, subs_ok
+
+
+def collect_apify_twitter_items(max_items: int = 80) -> tuple[list[dict[str, str]], int]:
+    """Fetch recent tweets from tracked crypto X handles via Apify (apidojo/tweet-scraper)."""
+    token = os.environ.get("APIFY_API_TOKEN", "").strip()
+    if not token:
+        return [], 0
+    actor_id = os.environ.get("APIFY_TWITTER_ACTOR_ID", "apidojo~tweet-scraper").strip().replace("/", "~")
+    url = (
+        f"https://api.apify.com/v2/acts/{actor_id}/run-sync-get-dataset-items"
+        f"?token={token}&timeout=90&memory=512"
+    )
+    payload = json.dumps({
+        "twitterHandles": list(TWITTER_HANDLES),
+        "maxItems": max_items,
+        "sort": "Latest",
+    }).encode("utf-8")
+    try:
+        req = urllib.request.Request(
+            url,
+            data=payload,
+            headers={"Content-Type": "application/json", "User-Agent": "meanx-sentiment/1.0"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=100) as resp:
+            rows = json.loads(resp.read().decode("utf-8"))
+        items: list[dict[str, str]] = []
+        authors: set[str] = set()
+        for r in rows if isinstance(rows, list) else []:
+            txt = re.sub(r"\s+", " ", str(r.get("text") or r.get("full_text") or "")).strip()
+            author = (
+                (r.get("author") or {}).get("userName")
+                if isinstance(r.get("author"), dict)
+                else r.get("username")
+            ) or "X"
+            if txt:
+                authors.add(str(author))
+                items.append({
+                    "source": f"@{author}",
+                    "title": txt[:220],
+                    "published": str(r.get("createdAt") or "")[:25],
+                })
+        return items, len(authors)
+    except Exception as exc:
+        print(f"[sentiment] Apify X fetch failed: {exc}")
+        return [], 0
+
+
 def _extract_json_object(raw_text: str) -> dict[str, Any]:
     cleaned = raw_text.strip()
     if cleaned.startswith("```"):
@@ -143,7 +282,7 @@ def analyze_sentiment_batch(
             models.append(m)
 
     headlines_block = "\n".join(
-        f"- [{it['source']}] {it['title']}" for it in items[:56]
+        f"- [{it['source']}] {it['title']}" for it in items[:120]
     )
     fg_line = (
         f"Crypto Fear & Greed Index today: {fear_greed_value}/100 ({fear_greed_label})."
@@ -153,12 +292,12 @@ def analyze_sentiment_batch(
 
     system_prompt = (
         "You are a quantitative crypto market research analyst for MEANX. "
-        "Analyze the batch of recent crypto headlines objectively (no financial advice, no hype). "
+        "Analyze the batch of recent crypto headlines and social posts objectively (no financial advice, no hype). "
         "Return ONLY valid JSON matching the exact schema requested."
     )
     user_prompt = (
         f"{fg_line}\n\n"
-        f"Recent 24h crypto headlines ({len(items[:56])} items):\n"
+        f"Recent 24h crypto headlines & social posts ({len(items[:120])} items):\n"
         f"{headlines_block}\n\n"
         "Return ONLY a JSON object with these exact keys:\n"
         "{\n"
@@ -225,8 +364,12 @@ def refresh_daily_crypto_sentiment(db_path: str | None = None) -> dict[str, Any]
     path = db_path or get_settings().db_path
     fg_val, fg_lbl = fetch_fear_greed()
     items, sources_ok = collect_crypto_news_items()
+    reddit_items, reddit_ok = collect_reddit_items()
+    x_items, x_ok = collect_apify_twitter_items()
+    items = items + reddit_items + x_items
+    sources_ok += reddit_ok + x_ok
     if not items:
-        raise RuntimeError("No crypto news items collected from RSS feeds")
+        raise RuntimeError("No crypto news/social items collected")
 
     parsed, model_used = analyze_sentiment_batch(items, fg_val, fg_lbl)
     now = datetime.now(UTC)
