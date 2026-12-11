@@ -737,7 +737,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 authAvailable ? '' : 'error'
             );
         } else {
-            if (window.MEANX_PRODUCT_VARIANT === 'global') {
+            if (window.MEANX_PRODUCT_VARIANT === 'global' && !window.MEANX_USE_PAYPAL) {
                 window.location.replace(
                     `/api/payments/payanyway/checkout?plan=${encodeURIComponent(checkoutPlan)}`
                 );

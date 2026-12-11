@@ -24,7 +24,11 @@ def product_context(request):
     user = getattr(request.state, "current_user", None)
     return {
         "product": profile,
-        "pricing": get_subscription_pricing(profile),
+        "pricing": get_subscription_pricing(profile, locale=locale),
+        "use_paypal": (
+            profile.variant in {"br", "id"}
+            or (profile.variant == "global" and locale.lower() != "ru")
+        ),
         "locale": locale,
         "translations": TRANSLATIONS.get(locale, {}),
         "enabled_markets": enabled_markets,

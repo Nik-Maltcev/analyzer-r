@@ -28,6 +28,7 @@
         window.CRYPTOSCOPE_TRANSLATIONS = {{ translations|tojson }};
         window.MEANX_ACCESS_STATE = {{ access|default({"status": "unrestricted", "has_access": true})|tojson }};
         window.MEANX_PRODUCT_VARIANT = {{ product.variant|tojson }};
+        window.MEANX_USE_PAYPAL = {{ use_paypal|default(false)|tojson }};
         window.MEANX_PAYPAL_CONFIG = {
             clientId: {{ settings.paypal_client_id|default("", true)|tojson }},
             currency: {{ pricing.checkout_currency|tojson }},

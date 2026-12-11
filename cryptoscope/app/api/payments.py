@@ -332,7 +332,11 @@ def _paypal_plan(plan: str) -> dict[str, str | int]:
     base = PAYMENT_PLANS.get(plan)
     if not base:
         raise HTTPException(status_code=404, detail="Unknown payment plan")
-    pricing = get_subscription_pricing()
+    profile = get_product_profile()
+    pricing = get_subscription_pricing(
+        profile,
+        locale="en" if profile.variant == "global" else None,
+    )
     amount = (
         pricing.checkout_month_amount
         if plan == "month"
@@ -716,7 +720,7 @@ async def paypal_create_order(
 ):
     settings = get_settings()
     profile = get_product_profile(settings)
-    if profile.variant not in {"br", "id"}:
+    if profile.variant not in {"global", "br", "id"}:
         raise HTTPException(status_code=404, detail="Payment is not available")
     settings = _require_paypal_settings()
 
@@ -779,7 +783,7 @@ async def paypal_capture_order(
     request: Request,
 ):
     settings = get_settings()
-    if get_product_profile(settings).variant not in {"br", "id"}:
+    if get_product_profile(settings).variant not in {"global", "br", "id"}:
         raise HTTPException(status_code=404, detail="Payment is not available")
     _require_paypal_settings()
     user = await get_current_user(request)

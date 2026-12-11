@@ -12,7 +12,7 @@
     <h2>Продлите доступ к аналитике</h2>
     <p>Сигналы, сканеры и портфель снова откроются сразу после подтверждения платежа.</p>
     <div class="access-plan-actions">
-        {% if product.variant == "global" %}
+        {% if not use_paypal %}
         <a class="btn btn-outline"
            href="/api/payments/payanyway/checkout?plan=month">
             Месяц · 990 ₽
