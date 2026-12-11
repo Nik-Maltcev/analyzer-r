@@ -14,6 +14,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app.api.public_extension import refresh_extension_feed_snapshots
+from app.core.crypto_sentiment import refresh_daily_crypto_sentiment
 from app.core.market_regime import sync_market_regime_snapshots
 from app.core.scanner_history import sync_all_scanner_states
 from app.core.ts_momentum import sync_ts_momentum_forward
@@ -315,6 +316,16 @@ def main() -> int:
                 print(f"TS-momentum forward journal: {ts_result}")
             except Exception as exc:
                 print(f"TS-momentum forward journal failed: {exc}")
+
+        try:
+            sent_res = refresh_daily_crypto_sentiment(DB_PATH)
+            print(
+                f"Crypto sentiment digest: {sent_res['digest_date']} "
+                f"mood={sent_res['mood']} score={sent_res['score']:+d} "
+                f"items={sent_res['items_count']} model={sent_res['model_used']}"
+            )
+        except Exception as exc:
+            print(f"Crypto sentiment digest failed (continuing): {exc}")
 
     # Recompute even when providers returned no new rows. This verifies the
     # existing dataset instead of reporting success with stale/broken pairs.

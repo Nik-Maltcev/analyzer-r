@@ -590,6 +590,8 @@ async def tab_signals(
                 "market_volatility": market_volatility,
             })
 
+        from app.core.crypto_sentiment import get_latest_crypto_sentiment
+        crypto_sentiment = get_latest_crypto_sentiment() if market == "crypto" else None
         return templates.TemplateResponse(request, "components/signals_all.html", {
             **ctx, "signals": signals, "active": active, "total": len(signals),
             "n_active": len(active), "min_corr": min_corr, "max_days": max_days,
@@ -598,6 +600,7 @@ async def tab_signals(
             "watchlist": watchlist,
             "last_analysis": last_analysis,
             "leg_hotspots": leg_hotspots,
+            "crypto_sentiment": crypto_sentiment,
         })
 
     except Exception as e:
