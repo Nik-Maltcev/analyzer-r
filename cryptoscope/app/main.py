@@ -222,7 +222,6 @@ app.include_router(long_term_router)
 app.include_router(forward_confirmation_router)
 app.include_router(live_momentum_router)
 app.include_router(seo_router)
-app.include_router(seo_intl_router)
 
 
 @app.exception_handler(StarletteHTTPException)
@@ -330,6 +329,10 @@ async def app_page(
         "access": access.as_dict(),
         **dash,
     })
+
+
+# Register wildcard /{locale} international SEO router LAST so /app, /, /news, /blog match first.
+app.include_router(seo_intl_router)
 
 
 if __name__ == "__main__":

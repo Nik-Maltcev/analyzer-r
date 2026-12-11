@@ -59,3 +59,7 @@ def test_intl_sitemaps_and_robots_entries():
     assert r_robots.status_code == 200
     for loc in INTL_LOCALES:
         assert f"Allow: /{loc}/" in r_robots.text
+
+    # Ensure /{locale} wildcard does not shadow /app or /
+    assert client.get("/").status_code == 200
+    assert client.get("/app").status_code == 200
