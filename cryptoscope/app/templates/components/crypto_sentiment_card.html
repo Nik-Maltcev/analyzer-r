@@ -4,56 +4,50 @@
 {% set mood_color = '#10b981' if cs.mood == 'bullish' else ('#ef4444' if cs.mood == 'bearish' else '#f59e0b') %}
 {% set mood_bg = 'rgba(16,185,129,0.12)' if cs.mood == 'bullish' else ('rgba(239,68,68,0.12)' if cs.mood == 'bearish' else 'rgba(245,158,11,0.12)') %}
 {% set mood_label = ({'bullish': 'Бычье', 'neutral': 'Нейтральное', 'bearish': 'Медвежье'}[cs.mood] if is_ru else {'bullish': 'Bullish', 'neutral': 'Neutral', 'bearish': 'Bearish'}[cs.mood]) %}
+{% set trend_label = ({'bullish': '↗ Толпа ждёт рост', 'neutral': '→ Боковик / неопределённость', 'bearish': '↘ Толпа ждёт падение'}[cs.mood] if is_ru else {'bullish': '↗ Crowd expects upside', 'neutral': '→ Sideways / mixed', 'bearish': '↘ Crowd expects further drop'}[cs.mood]) %}
+{% set raw_summary = cs.summary_ru if is_ru else cs.summary_en %}
+{% set short_summary = raw_summary.split('. ')[0] ~ ('.' if raw_summary and not raw_summary.split('. ')[0].endswith('.') else '') %}
 
 <section class="glass-card" id="crypto-sentiment-widget"
-         style="margin:0 0 18px;padding:18px 20px;border:1px solid var(--border,#1e293b);border-radius:12px;background:rgba(13,19,26,0.9);">
-    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#10b981;">
-                {{ 'Утренний срез настроений' if is_ru else 'Daily Crypto Sentiment' }}
+         style="margin:0 0 14px;padding:13px 16px;border:1px solid var(--border,#1e293b);border-radius:10px;background:rgba(13,19,26,0.9);">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-muted,#8392a5);">
+                {{ 'Настроения рынка' if is_ru else 'Market Sentiment' }}
             </span>
-            <span style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;color:{{ mood_color }};background:{{ mood_bg }};border:1px solid {{ mood_color }}44;">
-                {{ mood_label }} · {{ "%+d"|format(cs.score) }}
+            <span style="display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;color:{{ mood_color }};background:{{ mood_bg }};border:1px solid {{ mood_color }}44;">
+                {{ mood_label }} ({{ "%+d"|format(cs.score) }})
+            </span>
+            <span style="font-size:12px;font-weight:600;color:{{ mood_color }};">
+                {{ trend_label }}
             </span>
             {% if cs.fear_greed_value is not none %}
-            <span style="font-size:12px;color:var(--text-dim,#adb9c7);padding:3px 9px;border-radius:999px;background:rgba(255,255,255,0.04);border:1px solid var(--border,#1e293b);">
+            <span style="font-size:11px;color:var(--text-dim,#adb9c7);padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.04);border:1px solid var(--border,#1e293b);">
                 Fear &amp; Greed: <strong style="color:var(--text-bright,#fff);">{{ cs.fear_greed_value }}/100</strong>
-                {% if cs.fear_greed_label %} ({{ cs.fear_greed_label }}){% endif %}
             </span>
             {% endif %}
         </div>
         <span style="font-size:11px;color:var(--text-muted,#8392a5);font-family:'JetBrains Mono',monospace;">
-            {{ cs.created_at }} · {{ cs.items_count }} {{ 'новостей' if is_ru else 'headlines' }} · {{ cs.sources_count }} {{ 'источников' if is_ru else 'feeds' }}
+            {{ cs.digest_date }}
         </span>
     </div>
 
-    <p style="margin:0 0 12px;font-size:14px;line-height:1.55;color:var(--text,#e6edf3);">
-        {{ cs.summary_ru if is_ru else cs.summary_en }}
-    </p>
-
-    {% set drivers = cs.drivers_ru if is_ru else cs.drivers_en %}
-    {% if drivers %}
-    <ul style="margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--text-dim,#adb9c7);">
-        {% for d in drivers %}
-        <li>{{ d }}</li>
-        {% endfor %}
-    </ul>
-    {% endif %}
-
-    {% if cs.top_coins %}
-    <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px solid var(--border,#1e293b);">
-        {% for coin in cs.top_coins %}
-        {% set cc = '#10b981' if coin.sentiment == 'bullish' else ('#ef4444' if coin.sentiment == 'bearish' else '#f59e0b') %}
-        <div title="{{ coin.reason_ru if is_ru else coin.reason_en }}"
-             style="display:flex;flex-direction:column;gap:2px;padding:7px 11px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border,#1e293b);min-width:140px;flex:1 1 160px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                <strong style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text-bright,#fff);">{{ coin.ticker }}</strong>
-                <span style="font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;color:{{ cc }};">{{ "%+d"|format(coin.score|int) }}</span>
-            </div>
-            <span style="font-size:11px;color:var(--text-dim,#adb9c7);line-height:1.35;">{{ coin.reason_ru if is_ru else coin.reason_en }}</span>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <p style="margin:0;font-size:13px;line-height:1.45;color:var(--text,#e6edf3);flex:1 1 360px;">
+            {{ short_summary }}
+        </p>
+        {% if cs.top_coins %}
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            {% for coin in cs.top_coins %}
+            {% set cc = '#10b981' if coin.sentiment == 'bullish' else ('#ef4444' if coin.sentiment == 'bearish' else '#f59e0b') %}
+            {% set arrow = '↗' if coin.sentiment == 'bullish' else ('↘' if coin.sentiment == 'bearish' else '→') %}
+            <span title="{{ coin.reason_ru if is_ru else coin.reason_en }}"
+                  style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,0.03);border:1px solid var(--border,#1e293b);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:{{ cc }};cursor:help;">
+                <span style="color:var(--text-bright,#fff);">{{ coin.ticker }}</span> {{ arrow }}
+            </span>
+            {% endfor %}
         </div>
-        {% endfor %}
+        {% endif %}
     </div>
-    {% endif %}
 </section>
 {% endif %}
