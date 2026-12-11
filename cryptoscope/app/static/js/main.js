@@ -640,17 +640,31 @@ function renderAuthBar(email = null, authAvailable = true, access = null) {
         emailEl.className = 'auth-email';
         emailEl.textContent = email;
         let accessEl = null;
+        let upgradeButton = null;
         if (access && access.status !== 'unrestricted') {
             accessEl = document.createElement('span');
             accessEl.className = `auth-access auth-access-${access.status}`;
             if (access.status === 'trial') {
-                accessEl.textContent = `Пробный · ${access.remaining_days} дн.`;
+                accessEl.textContent = `${translateUi('Пробный')} · ${access.remaining_days} ${translateUi('дн.')}`;
             } else if (access.status === 'subscription') {
-                accessEl.textContent = `Доступ · ${access.remaining_days} дн.`;
+                accessEl.textContent = `${translateUi('Доступ')} · ${access.remaining_days} ${translateUi('дн.')}`;
             } else if (access.status === 'admin') {
-                accessEl.textContent = 'Администратор';
+                accessEl.textContent = translateUi('Администратор');
             } else {
-                accessEl.textContent = 'Доступ завершён';
+                accessEl.textContent = translateUi('Доступ завершён');
+            }
+            if (access.status === 'trial' || access.status === 'expired') {
+                upgradeButton = document.createElement('button');
+                upgradeButton.className = 'btn btn-sm btn-primary';
+                upgradeButton.type = 'button';
+                upgradeButton.textContent = translateUi('Оформить Pro');
+                upgradeButton.addEventListener('click', () => {
+                    if (window.MEANX_USE_PAYPAL) {
+                        openPayPalCheckout('month');
+                    } else {
+                        window.location.href = '/api/payments/payanyway/checkout?plan=month';
+                    }
+                });
             }
         }
         const logoutButton = document.createElement('button');
@@ -660,6 +674,7 @@ function renderAuthBar(email = null, authAvailable = true, access = null) {
         logoutButton.addEventListener('click', authLogout);
         bar.append(emailEl);
         if (accessEl) bar.append(accessEl);
+        if (upgradeButton) bar.append(upgradeButton);
         bar.append(logoutButton);
         return;
     }
