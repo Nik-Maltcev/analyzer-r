@@ -68,7 +68,7 @@
     <section class="seo-section" style="padding:20px; border:1px solid rgba(16,185,129,0.3); border-radius:12px; background:rgba(16,185,129,0.06);">
         <h2 style="margin-top:0;">MEANX Quantitative Terminal</h2>
         <p style="margin-bottom:14px;">{{ ui.cta_note }}</p>
-        <a class="seo-cta-btn" href="/app?lang=en{{ '&currency=EUR' if intl_locale in ('de', 'fr', 'es') else '' }}">{{ ui.cta_trial }} →</a>
+        <a class="seo-cta-btn" href="/app?lang={{ intl_locale }}{{ '&currency=EUR' if intl_locale in ('de', 'fr', 'es') else '' }}">{{ ui.cta_trial }} →</a>
     </section>
 
     <section class="seo-section" id="faq">

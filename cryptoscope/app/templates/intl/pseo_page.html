@@ -283,7 +283,7 @@
             <div style="font-size:17px; font-weight:700; margin-top:4px;">{{ content.copy.paywall_title }}</div>
             <div style="font-size:13px; color:var(--seo-muted); margin-top:4px;">{{ content.copy.paywall_desc }}</div>
         </div>
-        <a class="seo-cta-btn" href="/app?lang=en{{ '&currency=EUR' if intl_locale in ('de', 'fr', 'es') else '' }}">{{ content.copy.paywall_cta }} →</a>
+        <a class="seo-cta-btn" href="/app?lang={{ intl_locale }}{{ '&currency=EUR' if intl_locale in ('de', 'fr', 'es') else '' }}">{{ content.copy.paywall_cta }} →</a>
     </div>
 </section>
 {% endif %}

@@ -125,7 +125,7 @@
                         </div>
                     </div>
                 </details>
-                <a class="seo-cta-btn" href="/app?lang={{ 'pt-BR' if intl_locale == 'pt-br' else 'en' }}{{ '&currency=EUR' if intl_locale in ('de', 'fr', 'es') else '' }}">{{ ui.cta_terminal }} →</a>
+                <a class="seo-cta-btn" href="/app?lang={{ 'pt-BR' if intl_locale == 'pt-br' else intl_locale }}{{ '&currency=EUR' if intl_locale in ('de', 'fr', 'es') else '' }}">{{ ui.cta_terminal }} →</a>
             </div>
         </div>
     </header>

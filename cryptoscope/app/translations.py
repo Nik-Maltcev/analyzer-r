@@ -1166,6 +1166,9 @@ MESSAGES = {
     "Можно начинать": ("Ready", "Pronto", "Siap"),
 }
 
+import json
+from pathlib import Path
+
 LOCALE_INDEX = {"en": 0, "pt-BR": 1, "id": 2}
 
 TRANSLATIONS = {
@@ -1175,3 +1178,13 @@ TRANSLATIONS = {
     }
     for locale, index in LOCALE_INDEX.items()
 }
+
+_I18N_DATA_DIR = Path(__file__).resolve().parent / "data"
+for _eu_locale in ("de", "fr", "es"):
+    _eu_file = _I18N_DATA_DIR / f"i18n_{_eu_locale}.json"
+    if _eu_file.exists():
+        _loaded = json.loads(_eu_file.read_text(encoding="utf-8"))
+        # Merge on top of EN fallback so every key is always defined
+        _merged = dict(TRANSLATIONS["en"])
+        _merged.update(_loaded)
+        TRANSLATIONS[_eu_locale] = _merged
