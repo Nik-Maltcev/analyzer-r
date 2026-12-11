@@ -265,21 +265,43 @@ def analyze_sentiment_batch(
     fear_greed_label: str | None,
     api_key: str | None = None,
 ) -> tuple[dict[str, Any], str]:
-    """Send all collected headlines in ONE compact batch to OpenRouter (DeepSeek V3 default)."""
-    key = (
+    """Send all collected headlines & social posts in ONE compact batch to DeepSeek API (or OpenRouter fallback)."""
+    deepseek_key = (os.environ.get("DEEPSEEK_API_KEY") or "").strip()
+    openrouter_key = (
         api_key
         or os.environ.get("CONTENT_OPENROUTER_API_KEY")
         or get_settings().content_openrouter_api_key
         or ""
     ).strip()
-    if not key:
-        raise RuntimeError("CONTENT_OPENROUTER_API_KEY is not configured")
 
-    preferred = os.environ.get("SENTIMENT_OPENROUTER_MODEL", "").strip()
-    models = [preferred] if preferred else []
-    for m in DEFAULT_SENTIMENT_MODELS:
-        if m not in models:
-            models.append(m)
+    endpoints: list[tuple[str, str, str, dict[str, str]]] = []
+    if deepseek_key:
+        ds_model = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat").strip() or "deepseek-chat"
+        endpoints.append((
+            "https://api.deepseek.com/chat/completions",
+            ds_model,
+            deepseek_key,
+            {"Content-Type": "application/json"},
+        ))
+    if openrouter_key:
+        preferred = os.environ.get("SENTIMENT_OPENROUTER_MODEL", "").strip()
+        or_models = [preferred] if preferred else []
+        for m in DEFAULT_SENTIMENT_MODELS:
+            if m not in or_models:
+                or_models.append(m)
+        for m in or_models:
+            endpoints.append((
+                "https://openrouter.ai/api/v1/chat/completions",
+                m,
+                openrouter_key,
+                {
+                    "Content-Type": "application/json",
+                    "HTTP-Referer": "https://meanx.pro",
+                    "X-Title": "MEANX Sentiment Digest",
+                },
+            ))
+    if not endpoints:
+        raise RuntimeError("Neither DEEPSEEK_API_KEY nor CONTENT_OPENROUTER_API_KEY is configured")
 
     headlines_block = "\n".join(
         f"- [{it['source']}] {it['title']}" for it in items[:120]
@@ -315,7 +337,7 @@ def analyze_sentiment_batch(
     )
 
     last_err: Exception | None = None
-    for model in models:
+    for endpoint_url, model, key, extra_headers in endpoints:
         try:
             body = json.dumps({
                 "model": model,
@@ -326,22 +348,17 @@ def analyze_sentiment_batch(
                     {"role": "user", "content": user_prompt},
                 ],
             }).encode("utf-8")
+            headers = {"Authorization": f"Bearer {key}", **extra_headers}
             req = urllib.request.Request(
-                "https://openrouter.ai/api/v1/chat/completions",
+                endpoint_url,
                 data=body,
-                headers={
-                    "Authorization": f"Bearer {key}",
-                    "Content-Type": "application/json",
-                    "HTTP-Referer": "https://meanx.pro",
-                    "X-Title": "MEANX Sentiment Digest",
-                },
+                headers=headers,
                 method="POST",
             )
-            with urllib.request.urlopen(req, timeout=45) as resp:
+            with urllib.request.urlopen(req, timeout=60) as resp:
                 resp_data = json.loads(resp.read().decode("utf-8"))
             content = resp_data["choices"][0]["message"]["content"]
             parsed = _extract_json_object(content)
-            # Validate minimal schema
             mood = str(parsed.get("mood") or "neutral").lower()
             if mood not in ("bullish", "neutral", "bearish"):
                 mood = "neutral"
@@ -354,9 +371,9 @@ def analyze_sentiment_batch(
             return parsed, model
         except Exception as exc:
             last_err = exc
-            print(f"[sentiment] OpenRouter model {model} failed: {exc}")
+            print(f"[sentiment] LLM {model} ({endpoint_url}) failed: {exc}")
 
-    raise RuntimeError(f"All OpenRouter sentiment models failed: {last_err}")
+    raise RuntimeError(f"All sentiment LLM endpoints failed: {last_err}")
 
 
 def refresh_daily_crypto_sentiment(db_path: str | None = None) -> dict[str, Any]:
