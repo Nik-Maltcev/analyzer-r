@@ -89,7 +89,7 @@ def get_product_profile(settings: Settings | None = None) -> ProductProfile:
     )
     enabled_markets = tuple(
         market for market in enabled_markets
-        if market in default.enabled_markets
+        if market in ALL_MARKETS
     )
     if not enabled_markets:
         enabled_markets = default.enabled_markets
