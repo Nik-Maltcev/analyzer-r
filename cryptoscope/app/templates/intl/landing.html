@@ -98,9 +98,17 @@
     </div>
 </section>
 
+{% set _lp_sec = {
+    'en': {'scr': 'Live Quantitative Screeners', 'calc': 'Free Quantitative Trading Calculators', 'tool': 'Interactive Tool', 'res': 'Quantitative Research & Comparisons'},
+    'de': {'scr': 'Live Quantitative Screener', 'calc': 'Kostenlose Trading-Rechner', 'tool': 'Interaktives Tool', 'res': 'Quantitative Studien & Vergleiche'},
+    'fr': {'scr': 'Screeners Quantitatifs en Direct', 'calc': 'Calculateurs de Trading Gratuits', 'tool': 'Outil Interactif', 'res': 'Recherche Quantitative & Comparatifs'},
+    'es': {'scr': 'Screeners Cuantitativos en Vivo', 'calc': 'Calculadoras de Trading Gratis', 'tool': 'Herramienta Interactiva', 'res': 'Investigación Cuantitativa y Comparativas'},
+    'pt-br': {'scr': 'Screeners Quantitativos ao Vivo', 'calc': 'Calculadoras de Trading Grátis', 'tool': 'Ferramenta Interativa', 'res': 'Pesquisa Quantitativa e Comparativos'},
+}[intl_locale] | default({'scr': 'Live Quantitative Screeners', 'calc': 'Free Quantitative Trading Calculators', 'tool': 'Interactive Tool', 'res': 'Quantitative Research & Comparisons'}) %}
+
 {% if p0_screeners %}
 <section class="seo-section">
-    <h2>Live Quantitative Screeners</h2>
+    <h2>{{ _lp_sec.scr }}</h2>
     <div class="seo-cards-grid">
         {% for s in p0_screeners %}
         <a class="seo-card" href="{{ s.url_path }}">
@@ -114,11 +122,11 @@
 
 {% if p0_calculators %}
 <section class="seo-section">
-    <h2>Free Quantitative Trading Calculators</h2>
+    <h2>{{ _lp_sec.calc }}</h2>
     <div class="seo-cards-grid">
         {% for c in p0_calculators %}
         <a class="seo-card" href="{{ c.url_path }}">
-            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">Interactive Tool</div>
+            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ _lp_sec.tool }}</div>
             <div class="seo-card-title">{{ c.h1_title }}</div>
         </a>
         {% endfor %}
@@ -128,7 +136,7 @@
 
 {% if bofu_articles %}
 <section class="seo-section">
-    <h2>Quantitative Research & Comparisons</h2>
+    <h2>{{ _lp_sec.res }}</h2>
     <div class="seo-cards-grid">
         {% for b in bofu_articles %}
         <a class="seo-card" href="{{ b.url_path }}">

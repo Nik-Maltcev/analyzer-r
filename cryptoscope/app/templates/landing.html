@@ -29,6 +29,57 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/landing.css?v=20260711-plans1">
+    <style>
+    .landing-lang-dropdown { position: relative; display: inline-block; }
+    .landing-lang-dropdown summary {
+        list-style: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 7px 11px;
+        border-radius: 8px;
+        border: 1px solid rgba(255,255,255,0.14);
+        background: rgba(255,255,255,0.04);
+        color: #f8fafc;
+        font-size: 12px;
+        font-weight: 600;
+        user-select: none;
+    }
+    .landing-lang-dropdown summary::-webkit-details-marker { display: none; }
+    .landing-lang-dropdown summary:hover { border-color: #10b981; }
+    .landing-lang-menu {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 6px);
+        min-width: 155px;
+        background: #0b1216;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 10px;
+        padding: 5px;
+        box-shadow: 0 14px 32px rgba(0,0,0,0.55);
+        z-index: 120;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .landing-lang-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 7px 10px;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        color: #f8fafc;
+        font-size: 12px;
+        cursor: pointer;
+        text-align: left;
+    }
+    .landing-lang-item:hover { background: rgba(16,185,129,0.14); color: #10b981; }
+    .landing-lang-item.active { background: rgba(16,185,129,0.18); color: #10b981; font-weight: 600; }
+    </style>
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
     <script>window.CRYPTOSCOPE_TRANSLATIONS = {{ translations|tojson }};</script>
     <script src="/static/js/landing.js?v=20260705-paypal-orders1" defer></script>
@@ -43,20 +94,35 @@
             <a href="#features">Возможности</a>
             <a href="#markets">Рынки</a>
             <a href="#pricing">Тарифы</a>
+            {% if locale == "ru" %}
             <a href="/news">Новости</a>
             <a href="/blog">Гайды</a>
+            {% else %}
+            {% set _intl_slug = 'pt-br' if locale == 'pt-BR' else locale %}
+            <a href="/{{ _intl_slug }}/lab">Quant Lab</a>
+            {% if _intl_slug in ('en', 'de', 'fr', 'es') %}
+            <a href="/{{ _intl_slug }}/blog">Blog</a>
+            {% else %}
+            <a href="/{{ _intl_slug }}/guides">Guides</a>
+            {% endif %}
+            {% endif %}
         </nav>
         <div class="landing-nav-actions">
             {% if product.supported_locales|length > 1 %}
-            <div class="locale-switcher" aria-label="Language">
-                {% for locale_id in product.supported_locales %}
-                <button class="locale-btn {% if locale == locale_id %}active{% endif %}"
-                        type="button"
-                        onclick="changeLocale('{{ locale_id }}')">
-                    {{ locale_id|upper }}
-                </button>
-                {% endfor %}
-            </div>
+            {% set _loc_names = {'ru': 'Русский', 'en': 'English', 'de': 'Deutsch', 'fr': 'Français', 'es': 'Español', 'pt-BR': 'Português (BR)', 'id': 'Indonesia'} %}
+            <details class="landing-lang-dropdown" aria-label="Language">
+                <summary>{{ locale|upper }} ▾</summary>
+                <div class="landing-lang-menu">
+                    {% for locale_id in product.supported_locales %}
+                    <button type="button"
+                            class="landing-lang-item {% if locale == locale_id %}active{% endif %}"
+                            onclick="changeLocale('{{ locale_id }}')">
+                        <span>{{ _loc_names.get(locale_id, locale_id|upper) }}</span>
+                        <span style="opacity:0.65;font-size:11px;">{{ locale_id|upper }}</span>
+                    </button>
+                    {% endfor %}
+                </div>
+            </details>
             {% endif %}
             <a class="button button-quiet nav-action" href="/app">
                 Открыть сервис
@@ -245,7 +311,7 @@
             </div>
         </section>
 
-        {% if product.variant == "global" %}
+        {% if not use_paypal %}
         <section class="landing-section pricing-section" id="pricing">
             <div class="section-heading">
                 <span class="section-label">Тарифы</span>
