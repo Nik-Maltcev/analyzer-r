@@ -1,4 +1,4 @@
-{% if product.variant in ("br", "id") %}
+{% if use_paypal %}
 <div id="paypal-checkout-modal" class="modal hidden" role="dialog"
      aria-modal="true" aria-labelledby="paypal-checkout-title">
     <div class="modal-backdrop" onclick="closePayPalCheckout()"></div>
@@ -14,6 +14,19 @@
                 <span id="paypal-checkout-plan">Подписка MEANX</span>
                 <strong id="paypal-checkout-amount"></strong>
             </div>
+            {% if paypal_currencies %}
+            <div class="paypal-currency-row" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 12px;">
+                <label for="paypal-currency-select" style="font-size:12px;color:var(--text-muted,#94a3b8);">Currency</label>
+                <select id="paypal-currency-select"
+                        style="background:var(--bg-elevated,#0f172a);color:var(--text-primary,#f8fafc);border:1px solid var(--border-color,#1e293b);border-radius:6px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer;">
+                    {% for cur in paypal_currencies %}
+                    <option value="{{ cur.code }}" {% if cur.code == pricing.checkout_currency %}selected{% endif %}>
+                        {{ cur.code }} ({{ cur.monthDisplay }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
             <p class="auth-hint">
                 Платёж будет привязан к текущему аккаунту.
             </p>

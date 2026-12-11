@@ -416,6 +416,8 @@ window.openAuthModal = openAuthModal;
 window.closeAuthModal = closeAuthModal;
 
 let paypalSdkPromise = null;
+let paypalSdkCurrency = null;
+let activePayPalPlan = null;
 
 function setPayPalCheckoutStatus(message, type = '') {
     const status = document.getElementById('paypal-checkout-status');
@@ -424,20 +426,36 @@ function setPayPalCheckoutStatus(message, type = '') {
     status.className = `auth-message ${type}`.trim();
 }
 
-function loadPayPalSdk() {
-    if (window.paypal?.Buttons) return Promise.resolve(window.paypal);
-    if (paypalSdkPromise) return paypalSdkPromise;
-
+function getPayPalCurrencyEntry(code) {
     const config = window.MEANX_PAYPAL_CONFIG || {};
+    const list = Array.isArray(config.currencies) ? config.currencies : [];
+    return list.find((item) => item.code === code) || null;
+}
+
+function loadPayPalSdk(targetCurrency) {
+    const config = window.MEANX_PAYPAL_CONFIG || {};
+    const currency = (targetCurrency || config.currency || 'USD').toUpperCase();
+    if (window.paypal?.Buttons && paypalSdkCurrency === currency) {
+        return Promise.resolve(window.paypal);
+    }
+    if (paypalSdkPromise && paypalSdkCurrency === currency) {
+        return paypalSdkPromise;
+    }
     if (!config.clientId) {
         return Promise.reject(new Error('PayPal не настроен'));
     }
+    const existing = document.getElementById('meanx-paypal-sdk');
+    if (existing) {
+        existing.remove();
+        try { delete window.paypal; } catch (_) { window.paypal = undefined; }
+    }
     const params = new URLSearchParams({
         'client-id': config.clientId,
-        currency: config.currency || 'USD',
+        currency,
         components: 'buttons',
         intent: 'capture'
     });
+    paypalSdkCurrency = currency;
     paypalSdkPromise = new Promise((resolve, reject) => {
         const script = document.createElement('script');
         script.id = 'meanx-paypal-sdk';
@@ -446,7 +464,11 @@ function loadPayPalSdk() {
         script.addEventListener('load', () => resolve(window.paypal), {once: true});
         script.addEventListener(
             'error',
-            () => reject(new Error('PayPal временно недоступен. Попробуйте позже.')),
+            () => {
+                paypalSdkPromise = null;
+                paypalSdkCurrency = null;
+                reject(new Error('PayPal временно недоступен. Попробуйте позже.'));
+            },
             {once: true}
         );
         document.head.appendChild(script);
@@ -461,27 +483,51 @@ function closePayPalCheckout() {
     }
 }
 
-async function openPayPalCheckout(plan) {
+async function openPayPalCheckout(plan, overrideCurrency = null) {
     if (!['month', 'year'].includes(plan)) return;
+    activePayPalPlan = plan;
     const modal = document.getElementById('paypal-checkout-modal');
     const container = document.getElementById('paypal-checkout-buttons');
     const planLabel = document.getElementById('paypal-checkout-plan');
     const amountLabel = document.getElementById('paypal-checkout-amount');
+    const currencySelect = document.getElementById('paypal-currency-select');
     const config = window.MEANX_PAYPAL_CONFIG || {};
     if (!modal || !container) return;
+
+    const selectedCurrency = (
+        overrideCurrency
+        || currencySelect?.value
+        || config.currency
+        || 'USD'
+    ).toUpperCase();
+    if (currencySelect) {
+        currencySelect.value = selectedCurrency;
+        if (!currencySelect.dataset.bound) {
+            currencySelect.dataset.bound = '1';
+            currencySelect.addEventListener('change', (ev) => {
+                const nextCur = String(ev.target.value || 'USD').toUpperCase();
+                document.cookie = `meanx_currency=${encodeURIComponent(nextCur)}; path=/; max-age=31536000; samesite=lax`;
+                if (activePayPalPlan) {
+                    openPayPalCheckout(activePayPalPlan, nextCur);
+                }
+            });
+        }
+    }
 
     planLabel.textContent = translateUi(
         plan === 'month' ? 'Месячный тариф' : 'Годовой тариф'
     );
-    const displayAmount = (
-        plan === 'month' ? config.monthDisplay : config.yearDisplay
-    );
-    const checkoutAmount = (
-        plan === 'month' ? config.monthAmount : config.yearAmount
-    );
-    amountLabel.textContent = config.displayCurrencyAtCheckout
-        ? displayAmount
-        : `${displayAmount} · PayPal ${config.currency || 'USD'} ${checkoutAmount}`;
+    const curEntry = getPayPalCurrencyEntry(selectedCurrency);
+    const displayAmount = curEntry
+        ? (plan === 'month' ? curEntry.monthDisplay : curEntry.yearDisplay)
+        : (plan === 'month' ? config.monthDisplay : config.yearDisplay);
+    const checkoutAmount = curEntry
+        ? (plan === 'month' ? curEntry.monthAmount : curEntry.yearAmount)
+        : (plan === 'month' ? config.monthAmount : config.yearAmount);
+    const usesDisplay = curEntry ? true : Boolean(config.displayCurrencyAtCheckout);
+    amountLabel.textContent = usesDisplay
+        ? `${displayAmount} (${selectedCurrency})`
+        : `${displayAmount} · PayPal ${selectedCurrency} ${checkoutAmount}`;
     container.replaceChildren();
     container.classList.add('is-loading');
     setPayPalCheckoutStatus('', 'hidden');
@@ -489,7 +535,7 @@ async function openPayPalCheckout(plan) {
     document.body.classList.add('modal-open');
 
     try {
-        const paypal = await loadPayPalSdk();
+        const paypal = await loadPayPalSdk(selectedCurrency);
         const buttons = paypal.Buttons({
             style: {
                 layout: 'vertical',
@@ -502,7 +548,7 @@ async function openPayPalCheckout(plan) {
                     method: 'POST',
                     credentials: 'same-origin',
                     headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({plan})
+                    body: JSON.stringify({plan, currency: selectedCurrency})
                 });
                 const data = await response.json().catch(() => ({}));
                 if (response.status === 401) {

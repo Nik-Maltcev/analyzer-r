@@ -8,7 +8,12 @@ from fastapi.templating import Jinja2Templates
 
 from app.access import is_admin_user
 from app.i18n import localize_html, request_locale
-from app.pricing import get_subscription_pricing
+from app.pricing import (
+    PAYPAL_CURRENCY_PRICING,
+    get_subscription_pricing,
+    list_paypal_currencies,
+    resolve_checkout_currency,
+)
 from app.product import get_product_profile
 from app.translations import TRANSLATIONS
 
@@ -22,13 +27,20 @@ def product_context(request):
         profile.enabled_markets,
     )
     user = getattr(request.state, "current_user", None)
+    use_paypal = (
+        profile.variant in {"br", "id"}
+        or (profile.variant == "global" and locale.lower() != "ru")
+    )
+    checkout_currency = (
+        resolve_checkout_currency(request, locale)
+        if use_paypal and profile.variant == "global"
+        else None
+    )
     return {
         "product": profile,
-        "pricing": get_subscription_pricing(profile, locale=locale),
-        "use_paypal": (
-            profile.variant in {"br", "id"}
-            or (profile.variant == "global" and locale.lower() != "ru")
-        ),
+        "pricing": get_subscription_pricing(profile, locale=locale, currency=checkout_currency),
+        "use_paypal": use_paypal,
+        "paypal_currencies": list_paypal_currencies() if use_paypal else [],
         "locale": locale,
         "translations": TRANSLATIONS.get(locale, {}),
         "enabled_markets": enabled_markets,
@@ -68,6 +80,15 @@ class LocalizedJinja2Templates(Jinja2Templates):
         if localized != original:
             response.body = localized.encode(charset)
             response.headers["content-length"] = str(len(response.body))
+        q_cur = (request.query_params.get("currency") or "").strip().upper()
+        if q_cur in PAYPAL_CURRENCY_PRICING:
+            response.set_cookie(
+                "meanx_currency",
+                q_cur,
+                max_age=365 * 24 * 3600,
+                path="/",
+                samesite="lax",
+            )
         return response
 
 

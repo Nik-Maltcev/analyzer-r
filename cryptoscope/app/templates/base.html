@@ -36,10 +36,11 @@
             yearAmount: {{ pricing.checkout_year_amount|tojson }},
             monthDisplay: {{ pricing.month_display|tojson }},
             yearDisplay: {{ pricing.year_display|tojson }},
-            displayCurrencyAtCheckout: {{ pricing.checkout_uses_display_currency|tojson }}
+            displayCurrencyAtCheckout: {{ pricing.checkout_uses_display_currency|tojson }},
+            currencies: {{ paypal_currencies|default([])|tojson }}
         };
     </script>
-    <script src="/static/js/main.js?v=20260912-longterm2" defer></script>
+    <script src="/static/js/main.js?v=20261211-paypal-multi" defer></script>
 </head>
 <body>
     <div class="app-request-progress" id="app-request-progress" aria-hidden="true">

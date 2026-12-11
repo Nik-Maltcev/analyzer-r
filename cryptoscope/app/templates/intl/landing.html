@@ -15,7 +15,7 @@
     <h1>{{ ui.hero_h1 }}</h1>
     <p class="seo-lead">{{ ui.hero_lead }}</p>
     <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
-        <a class="seo-cta-btn" href="/app?lang={{ 'pt-BR' if intl_locale == 'pt-br' else 'en' }}">{{ ui.cta_trial }} →</a>
+        <a class="seo-cta-btn" href="/app?lang={{ 'pt-BR' if intl_locale == 'pt-br' else 'en' }}{{ '&currency=EUR' if intl_locale in ('de', 'fr', 'es') else '' }}">{{ ui.cta_trial }} →</a>
         <a class="seo-page-btn" href="/{{ intl_locale }}/lab">{{ ui.nav_lab }}</a>
         <a class="seo-page-btn" href="/{{ intl_locale }}/guides">{{ ui.nav_guides }}</a>
     </div>

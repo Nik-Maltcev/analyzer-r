@@ -25,7 +25,11 @@ from app.access import get_access_state
 from app.auth import get_current_user
 from app.config import get_settings
 from app.db.database import get_connection
-from app.pricing import get_subscription_pricing
+from app.pricing import (
+    PAYPAL_CURRENCY_PRICING,
+    ZERO_DECIMAL_CURRENCIES,
+    get_subscription_pricing,
+)
 from app.product import get_product_profile
 from app.ui.templates import templates
 
@@ -55,16 +59,21 @@ PUBLIC_PAYANYWAY_PLANS = {"month", "year"}
 
 class PayPalOrderRequest(BaseModel):
     plan: str
+    currency: str | None = None
 
 
-def normalize_amount(value: str) -> str:
+def normalize_amount(value: str, currency: str = "USD") -> str:
+    cur = (currency or "USD").strip().upper()
     try:
-        amount = Decimal(value).quantize(Decimal("0.01"))
+        if cur in ZERO_DECIMAL_CURRENCIES:
+            amount = Decimal(value).quantize(Decimal("1"))
+        else:
+            amount = Decimal(value).quantize(Decimal("0.01"))
     except (InvalidOperation, ValueError) as exc:
         raise ValueError("Invalid payment amount") from exc
     if amount <= 0:
         raise ValueError("Invalid payment amount")
-    return f"{amount:.2f}"
+    return f"{amount:.0f}" if cur in ZERO_DECIMAL_CURRENCIES else f"{amount:.2f}"
 
 
 def payanyway_notification_signature(
@@ -326,38 +335,45 @@ def _paypal_base_url() -> str:
     )
 
 
-def _paypal_plan(plan: str) -> dict[str, str | int]:
+def _paypal_plan(plan: str, currency: str | None = None) -> dict[str, str | int]:
     if plan not in PAYPAL_PLANS:
         raise HTTPException(status_code=404, detail="Unknown payment plan")
     base = PAYMENT_PLANS.get(plan)
     if not base:
         raise HTTPException(status_code=404, detail="Unknown payment plan")
     profile = get_product_profile()
-    pricing = get_subscription_pricing(
-        profile,
-        locale="en" if profile.variant == "global" else None,
-    )
+    requested_cur = (currency or "").strip().upper()
+    if profile.variant == "global":
+        if requested_cur and requested_cur not in PAYPAL_CURRENCY_PRICING:
+            raise HTTPException(status_code=400, detail="Unsupported PayPal currency")
+        pricing = get_subscription_pricing(
+            profile,
+            locale="en",
+            currency=requested_cur or "USD",
+        )
+    else:
+        pricing = get_subscription_pricing(profile)
+    out_currency = pricing.checkout_currency
     amount = (
         pricing.checkout_month_amount
         if plan == "month"
         else pricing.checkout_year_amount
     )
     try:
-        amount = normalize_amount(amount)
+        amount = normalize_amount(amount, out_currency)
     except ValueError as exc:
         raise HTTPException(
             status_code=503,
             detail="PayPal plan amount is not configured",
         ) from exc
-    currency = pricing.checkout_currency
-    if len(currency) != 3 or not currency.isalpha():
+    if len(out_currency) != 3 or not out_currency.isalpha():
         raise HTTPException(
             status_code=503,
             detail="PayPal currency is not configured",
         )
     return {
         "amount": amount,
-        "currency": currency,
+        "currency": out_currency,
         "days": int(base["days"]),
     }
 
@@ -732,7 +748,7 @@ async def paypal_create_order(
         )
 
     plan = payload.plan.strip().lower()
-    plan_config = _paypal_plan(plan)
+    plan_config = _paypal_plan(plan, currency=payload.currency)
     invoice_id = f"meanx-{profile.variant}-{uuid4().hex}"
     remote_order = await _paypal_create_remote_order(
         plan=plan,
@@ -829,14 +845,14 @@ async def paypal_capture_order(
 
     capture_id = str(capture.get("id") or "")
     capture_amount = capture.get("amount") or {}
+    currency = str(capture_amount.get("currency_code") or "").upper()
     try:
-        amount = normalize_amount(str(capture_amount.get("value") or ""))
+        amount = normalize_amount(str(capture_amount.get("value") or ""), currency)
     except ValueError as exc:
         raise HTTPException(
             status_code=502,
             detail="PayPal returned an invalid amount",
         ) from exc
-    currency = str(capture_amount.get("currency_code") or "").upper()
     if (
         not capture_id
         or amount != str(order["amount"])
