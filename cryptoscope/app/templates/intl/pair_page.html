@@ -13,9 +13,9 @@
 
 {% block content %}
 <nav class="seo-breadcrumbs" aria-label="Breadcrumb">
-    <a href="/{{ locale }}/">{{ ui.nav_home }}</a>
+    <a href="/{{ intl_locale }}/">{{ ui.nav_home }}</a>
     <span>/</span>
-    <a href="/{{ locale }}/lab">{{ ui.nav_lab }}</a>
+    <a href="/{{ intl_locale }}/lab">{{ ui.nav_lab }}</a>
     <span>/</span>
     <span>{{ pair.a_short }} / {{ pair.b_short }}</span>
 </nav>
@@ -25,9 +25,9 @@
     <h1>{{ h1 }}</h1>
     <p class="seo-lead">{{ meta_desc }}</p>
     <div style="display:flex; flex-wrap:wrap; gap:10px;">
-        <a class="seo-cta-btn" href="/app?lang={{ 'pt-BR' if locale == 'pt-br' else 'en' }}">{{ ui.cta_trial }} →</a>
-        <a class="seo-page-btn" href="/{{ locale }}/lab/{{ pair.market }}/{{ pair.a_slug }}">{{ pair.a_short }} Lab</a>
-        <a class="seo-page-btn" href="/{{ locale }}/lab/{{ pair.market }}/{{ pair.b_slug }}">{{ pair.b_short }} Lab</a>
+        <a class="seo-cta-btn" href="/app?lang={{ 'pt-BR' if intl_locale == 'pt-br' else 'en' }}">{{ ui.cta_trial }} →</a>
+        <a class="seo-page-btn" href="/{{ intl_locale }}/lab/{{ pair.market }}/{{ pair.a_slug }}">{{ pair.a_short }} Lab</a>
+        <a class="seo-page-btn" href="/{{ intl_locale }}/lab/{{ pair.market }}/{{ pair.b_slug }}">{{ pair.b_short }} Lab</a>
     </div>
 </section>
 
@@ -56,16 +56,18 @@
     </div>
     <div class="seo-metric-card">
         <div class="seo-metric-label">{{ ui.col_wr }} / {{ ui.col_pnl }}</div>
-        <div class="seo-metric-value" style="font-size:16px;">
-            {% if pair.backtest_win_rate is not none %}{{ "%.0f"|format(pair.backtest_win_rate) }}%{% else %}—{% endif %}
-            /
-            {% if pair.backtest_avg_net_pnl_pct is not none %}{{ "%+.2f"|format(pair.backtest_avg_net_pnl_pct) }}%{% else %}—{% endif %}
+        <div class="seo-metric-value" style="font-size:15px;">
+            {% if pair.backtest_win_rate is not none %}
+                {{ "%.0f"|format(pair.backtest_win_rate) }}% / {% if pair.backtest_avg_net_pnl_pct is not none %}{{ "%+.2f"|format(pair.backtest_avg_net_pnl_pct) }}%{% else %}0.00%{% endif %}
+            {% else %}
+                <span style="color:var(--seo-muted);font-size:13px;">0 OOS trades</span>
+            {% endif %}
         </div>
     </div>
 </section>
 
 <section class="seo-section">
-    <h2>{{ ui.copy_btn }}</h2>
+    <h2>Export / Share Quant Summary</h2>
     <div class="seo-copy-row">
         <code class="seo-copy-preview" id="pair-copy-src">{{ copy_text }}</code>
         <button type="button" class="seo-copy-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('pair-copy-src').textContent).then(()=>{this.textContent='{{ ui.copied_btn }}';setTimeout(()=>{this.textContent='{{ ui.copy_btn }}';},1800)})">{{ ui.copy_btn }}</button>

@@ -5,7 +5,7 @@
 
 {% block content %}
 <nav class="seo-breadcrumbs" aria-label="Breadcrumb">
-    <a href="/{{ locale }}/">{{ ui.nav_home }}</a>
+    <a href="/{{ intl_locale }}/">{{ ui.nav_home }}</a>
     <span>/</span>
     <span>{{ ui.nav_guides }}</span>
 </nav>
@@ -19,7 +19,7 @@
 <section class="seo-section">
     <div class="seo-cards-grid">
         {% for g in guides %}
-        <a class="seo-card" href="/{{ locale }}/guides/{{ g.slug }}">
+        <a class="seo-card" href="/{{ intl_locale }}/guides/{{ g.slug }}">
             <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ g.kicker }} · {{ g.read_minutes }} min</div>
             <div class="seo-card-title">{{ g.title }}</div>
             <div class="seo-card-meta">{{ g.meta_desc }}</div>

@@ -184,7 +184,15 @@ a:hover { text-decoration: underline; }
   font-size: 20px;
 }
 
-.seo-table-wrap { overflow-x: auto; }
+.seo-table-wrap {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #243844 #0e161b;
+  padding-bottom: 4px;
+}
+.seo-table-wrap::-webkit-scrollbar { height: 6px; }
+.seo-table-wrap::-webkit-scrollbar-track { background: #0e161b; border-radius: 3px; }
+.seo-table-wrap::-webkit-scrollbar-thumb { background: #243844; border-radius: 3px; }
 .seo-table {
   width: 100%;
   border-collapse: collapse;
@@ -447,7 +455,69 @@ a:hover { text-decoration: underline; }
   background: var(--seo-accent-dim);
 }
 
+.seo-mobile-menu {
+  display: none;
+  position: relative;
+}
+.seo-mobile-menu summary {
+  list-style: none;
+  cursor: pointer;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid var(--seo-border);
+  background: var(--seo-surface);
+  color: var(--seo-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.seo-mobile-menu summary::-webkit-details-marker { display: none; }
+.seo-mobile-drawer {
+  position: absolute;
+  right: 0;
+  top: 46px;
+  min-width: 220px;
+  background: #0b1318;
+  border: 1px solid var(--seo-border);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  z-index: 40;
+}
+.seo-mobile-drawer a {
+  color: var(--seo-text);
+  font-size: 14px;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+.seo-mobile-drawer a:hover { background: var(--seo-surface-2); text-decoration: none; }
+.seo-mobile-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--seo-border);
+}
+.seo-mobile-langs a {
+  font-size: 12px;
+  padding: 4px 8px;
+  background: var(--seo-surface-2);
+  color: var(--seo-muted);
+}
+.seo-mobile-langs a.active {
+  color: var(--seo-accent);
+  font-weight: 700;
+}
+
 @media (max-width: 720px) {
   .seo-nav { display: none; }
+  .seo-mobile-menu { display: block; }
+  .seo-cta-btn { padding: 8px 12px; font-size: 13px; white-space: nowrap; }
   .seo-hero { padding: 20px; }
+  .seo-table th, .seo-table td { padding: 8px 10px; font-size: 13px; }
 }

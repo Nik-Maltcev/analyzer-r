@@ -34,16 +34,23 @@
 <section class="seo-hero">
     <div class="seo-kicker">{{ page.category_label }} · {{ page.intent_label }}</div>
     <h1>{{ page.h1 }}</h1>
-    <p class="seo-lead">{{ page.meta_desc }}</p>
+    <p class="seo-lead">
+        {% if page.asset_name %}
+        Актуальная статистика по {{ page.asset_name }}: волатильность, расчётные коридоры на завтра и неделю, коинтегрированные пары и Z-score в терминале MEANX.
+        {% else %}
+        Практический разбор направления «{{ page.category_label }}»: количественные метрики, таблицы критериев, ответы на частые вопросы и инструменты MEANX.
+        {% endif %}
+    </p>
     <a class="seo-cta-btn" href="/app?market={{ live.market }}">Открыть сигналы по рынку {{ live.market|upper }} →</a>
 </section>
 
+{% set cur_sym = ' ₽' if category == 'ru' else (' $' if category in ('crypto', 'stocks') else '') %}
 {% if live.has_asset_stats and live.asset_stats %}
 {% set st = live.asset_stats %}
 <section class="seo-metrics-grid" aria-label="Актуальные метрики актива">
     <div class="seo-metric-card">
         <div class="seo-metric-label">Последнее закрытие ({{ st.date }})</div>
-        <div class="seo-metric-value">{{ "%.4f"|format(st.close) if st.close < 10 else "%.2f"|format(st.close) }}</div>
+        <div class="seo-metric-value">{{ st.close_fmt }}{{ cur_sym }}</div>
     </div>
     {% if st.ret_7d is not none %}
     <div class="seo-metric-card">

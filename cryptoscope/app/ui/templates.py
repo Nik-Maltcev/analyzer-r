@@ -52,6 +52,10 @@ class LocalizedJinja2Templates(Jinja2Templates):
         if request is None or not response.body:
             return response
 
+        template_name = kwargs.get("name") or (args[1] if len(args) > 1 else "")
+        if isinstance(template_name, str) and template_name.startswith("intl/"):
+            return response
+
         profile = get_product_profile()
         locale = request_locale(request, profile)
         charset = getattr(response, "charset", None) or "utf-8"

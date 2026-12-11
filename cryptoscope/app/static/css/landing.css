@@ -40,7 +40,9 @@ a {
 
 .landing-nav {
     align-items: center;
-    background: rgba(7, 12, 15, 0.96);
+    background: rgba(7, 12, 15, 0.98);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--landing-line);
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -48,7 +50,7 @@ a {
     padding: 0 max(24px, calc((100vw - 1200px) / 2));
     position: sticky;
     top: 0;
-    z-index: 20;
+    z-index: 30;
 }
 
 .landing-brand {
@@ -780,17 +782,27 @@ a {
 @media (max-width: 640px) {
     .landing-nav {
         height: 62px;
-        padding: 0 16px;
+        padding: 0 12px;
+        grid-template-columns: auto 1fr;
+        gap: 8px;
     }
 
     .nav-action {
-        min-height: 38px;
-        padding: 0 12px;
+        min-height: 36px;
+        padding: 0 10px;
+        font-size: 12px;
+        white-space: nowrap;
     }
 
     .locale-btn {
         min-height: 28px;
-        padding: 0 7px;
+        padding: 0 6px;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .hero-shade {
+        background: linear-gradient(180deg, rgba(7, 12, 15, 0.92) 0%, rgba(7, 12, 15, 0.96) 100%) !important;
     }
 
     .nav-action svg {

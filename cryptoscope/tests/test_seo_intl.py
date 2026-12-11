@@ -34,6 +34,8 @@ def test_all_intl_locales_render_with_zero_cyrillic_and_valid_hreflang():
             html = resp.text
             cyr = CYRILLIC_RE.findall(html)
             assert not cyr, f"Found Cyrillic characters on {path}: {cyr[:10]}"
+            assert 'href="/ru/' not in html, f"Broken /ru/ link leaked on {path}"
+            assert f'href="/{loc}/lab"' in html, f"Missing localized /{loc}/lab nav link on {path}"
             assert 'rel="canonical"' in html, f"Missing canonical on {path}"
             assert 'hreflang="x-default"' in html, f"Missing x-default hreflang on {path}"
             assert 'hreflang="en"' in html, f"Missing en hreflang on {path}"

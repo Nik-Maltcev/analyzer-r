@@ -15,9 +15,9 @@
     <h1>{{ ui.hero_h1 }}</h1>
     <p class="seo-lead">{{ ui.hero_lead }}</p>
     <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
-        <a class="seo-cta-btn" href="/app?lang={{ 'pt-BR' if locale == 'pt-br' else 'en' }}">{{ ui.cta_trial }} →</a>
-        <a class="seo-page-btn" href="/{{ locale }}/lab">{{ ui.nav_lab }}</a>
-        <a class="seo-page-btn" href="/{{ locale }}/guides">{{ ui.nav_guides }}</a>
+        <a class="seo-cta-btn" href="/app?lang={{ 'pt-BR' if intl_locale == 'pt-br' else 'en' }}">{{ ui.cta_trial }} →</a>
+        <a class="seo-page-btn" href="/{{ intl_locale }}/lab">{{ ui.nav_lab }}</a>
+        <a class="seo-page-btn" href="/{{ intl_locale }}/guides">{{ ui.nav_guides }}</a>
     </div>
     <p style="color:var(--seo-muted); font-size:13px; margin:14px 0 0;">{{ ui.cta_note }}</p>
 </section>
@@ -60,7 +60,7 @@
             <tbody>
                 {% for p in top_pairs %}
                 <tr>
-                    <td class="seo-mono"><a href="/{{ locale }}/lab/pair/{{ p.pair_slug }}"><strong>{{ p.a_short }} / {{ p.b_short }}</strong></a></td>
+                    <td class="seo-mono"><a href="/{{ intl_locale }}/lab/pair/{{ p.pair_slug }}"><strong>{{ p.a_short }} / {{ p.b_short }}</strong></a></td>
                     <td class="seo-mono">{{ "%.2f"|format(p.corr or 0) }}</td>
                     <td class="seo-mono {{ 'pos' if (p.z_now or 0) <= -2 else ('neg' if (p.z_now or 0) >= 2 else '') }}">{{ "%+.2f"|format(p.z_now or 0) }}</td>
                     <td class="seo-mono">{{ p.halflife or '—' }}{{ ui.days_short }}</td>
@@ -78,7 +78,7 @@
     <h2>{{ ui.sec_crypto }}</h2>
     <div class="seo-cards-grid">
         {% for a in featured_crypto %}
-        <a class="seo-card" href="/{{ locale }}/lab/crypto/{{ a.slug }}">
+        <a class="seo-card" href="/{{ intl_locale }}/lab/crypto/{{ a.slug }}">
             <div class="seo-card-title">{{ a.name }} ({{ a.ticker }})</div>
             <div class="seo-card-meta">{{ a.sector }}</div>
         </a>
@@ -90,7 +90,7 @@
     <h2>{{ ui.sec_stocks }}</h2>
     <div class="seo-cards-grid">
         {% for a in featured_stocks %}
-        <a class="seo-card" href="/{{ locale }}/lab/stocks/{{ a.slug }}">
+        <a class="seo-card" href="/{{ intl_locale }}/lab/stocks/{{ a.slug }}">
             <div class="seo-card-title">{{ a.name }} ({{ a.ticker }})</div>
             <div class="seo-card-meta">{{ a.sector }}</div>
         </a>
@@ -102,7 +102,7 @@
     <h2>{{ ui.sec_guides }}</h2>
     <div class="seo-cards-grid">
         {% for g in guides %}
-        <a class="seo-card" href="/{{ locale }}/guides/{{ g.slug }}">
+        <a class="seo-card" href="/{{ intl_locale }}/guides/{{ g.slug }}">
             <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ g.kicker }} · {{ g.read_minutes }} min</div>
             <div class="seo-card-title">{{ g.title }}</div>
             <div class="seo-card-meta">{{ g.meta_desc }}</div>

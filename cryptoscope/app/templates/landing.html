@@ -93,9 +93,10 @@
         </section>
 
         <section class="proof-strip" aria-label="Ключевые преимущества">
+            {% set market_count = enabled_markets|length %}
             <div class="proof-item">
-                <strong>{{ product.enabled_markets|length }}</strong>
-                <span>рынков в одном терминале</span>
+                <strong>{{ market_count }}</strong>
+                <span>{% if market_count in (2, 3, 4) %}рынка в одном терминале{% else %}рынков в одном терминале{% endif %}</span>
             </div>
             <div class="proof-item">
                 <strong>24/7</strong>
@@ -355,8 +356,13 @@
             <span class="landing-brand-mark">M</span>
             <span>{{ product.name }}</span>
         </a>
-        <p>Аналитический сервис. Не является индивидуальной инвестиционной рекомендацией.</p>
-        <span>© 2026</span>
+        <p>Аналитический сервис. Не является индивидуальной инвестиционной рекомендацией. Контакт: <a href="mailto:auth@meanx.pro">auth@meanx.pro</a></p>
+        <span style="display:inline-flex;gap:14px;flex-wrap:wrap;align-items:center;">
+            <a href="/news">Новости</a>
+            <a href="/blog">Гайды</a>
+            <a href="/en/">English Quant Lab</a>
+            <span>© 2026</span>
+        </span>
     </footer>
 </body>
 </html>

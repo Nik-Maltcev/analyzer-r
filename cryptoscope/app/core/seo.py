@@ -507,7 +507,8 @@ async def get_live_market_enrichment(
 
                 p_cur = await conn.execute(
                     """
-                    SELECT ticker_a, ticker_b, corr, z_now, z_forecast, halflife, signal,
+                    SELECT ticker_a, ticker_b, corr, z_now, z_forecast, halflife,
+                           is_coint, coint_pvalue, signal,
                            signal_type, strength, backtest_win_rate,
                            backtest_avg_net_pnl_pct, market_regime, score
                     FROM pairs
@@ -521,7 +522,8 @@ async def get_live_market_enrichment(
             else:
                 p_cur = await conn.execute(
                     """
-                    SELECT ticker_a, ticker_b, corr, z_now, z_forecast, halflife, signal,
+                    SELECT ticker_a, ticker_b, corr, z_now, z_forecast, halflife,
+                           is_coint, coint_pvalue, signal,
                            signal_type, strength, backtest_win_rate,
                            backtest_avg_net_pnl_pct, market_regime, score
                     FROM pairs

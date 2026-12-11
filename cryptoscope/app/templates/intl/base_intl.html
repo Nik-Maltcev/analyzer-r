@@ -33,20 +33,36 @@
 <body class="seo-body">
     <header class="seo-header">
         <div class="seo-header-inner">
-            <a class="seo-brand" href="/{{ locale }}/">
+            <a class="seo-brand" href="/{{ intl_locale }}/">
                 <span class="seo-brand-mark">M</span>
                 <span>MEANX</span>
             </a>
             <nav class="seo-nav" aria-label="Main navigation">
-                <a href="/{{ locale }}/">{{ ui.nav_home }}</a>
-                <a href="/{{ locale }}/lab">{{ ui.nav_lab }}</a>
-                <a href="/{{ locale }}/guides">{{ ui.nav_guides }}</a>
+                <a href="/{{ intl_locale }}/">{{ ui.nav_home }}</a>
+                <a href="/{{ intl_locale }}/lab">{{ ui.nav_lab }}</a>
+                <a href="/{{ intl_locale }}/guides">{{ ui.nav_guides }}</a>
                 <span style="color:var(--seo-border);">|</span>
                 {% for loc_code, loc_info in all_locales.items() %}
-                <a href="/{{ loc_code }}{{ subpath|default('/') }}" style="{% if loc_code == locale %}color:var(--seo-accent);font-weight:700;{% endif %}font-size:12px;">{{ loc_info.short }}</a>
+                <a href="/{{ loc_code }}{{ subpath|default('/') }}" style="{% if loc_code == intl_locale %}color:var(--seo-accent);font-weight:700;{% endif %}font-size:12px;">{{ loc_info.short }}</a>
                 {% endfor %}
             </nav>
-            <a class="seo-cta-btn" href="/app?lang={{ 'pt-BR' if locale == 'pt-br' else 'en' }}">{{ ui.cta_terminal }} →</a>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <details class="seo-mobile-menu">
+                    <summary aria-label="Menu">☰</summary>
+                    <div class="seo-mobile-drawer">
+                        <a href="/{{ intl_locale }}/">{{ ui.nav_home }}</a>
+                        <a href="/{{ intl_locale }}/lab">{{ ui.nav_lab }}</a>
+                        <a href="/{{ intl_locale }}/guides">{{ ui.nav_guides }}</a>
+                        <div class="seo-mobile-langs">
+                            {% for loc_code, loc_info in all_locales.items() %}
+                            <a href="/{{ loc_code }}{{ subpath|default('/') }}" class="{% if loc_code == intl_locale %}active{% endif %}">{{ loc_info.short }}</a>
+                            {% endfor %}
+                            <a href="/">RU</a>
+                        </div>
+                    </div>
+                </details>
+                <a class="seo-cta-btn" href="/app?lang={{ 'pt-BR' if intl_locale == 'pt-br' else 'en' }}">{{ ui.cta_terminal }} →</a>
+            </div>
         </div>
     </header>
 
@@ -58,9 +74,9 @@
         <div class="seo-footer-inner">
             <span>© MEANX — {{ ui.brand_tagline }}. {{ ui.footer_contact }}: <a href="mailto:auth@meanx.pro">auth@meanx.pro</a>.</span>
             <span>
-                <a href="/{{ locale }}/">{{ ui.nav_home }}</a> ·
-                <a href="/{{ locale }}/lab">{{ ui.nav_lab }}</a> ·
-                <a href="/{{ locale }}/guides">{{ ui.nav_guides }}</a> ·
+                <a href="/{{ intl_locale }}/">{{ ui.nav_home }}</a> ·
+                <a href="/{{ intl_locale }}/lab">{{ ui.nav_lab }}</a> ·
+                <a href="/{{ intl_locale }}/guides">{{ ui.nav_guides }}</a> ·
                 <a href="/">{{ ui.footer_ru }}</a>
             </span>
         </div>

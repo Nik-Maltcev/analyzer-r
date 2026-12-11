@@ -277,7 +277,7 @@ async def intl_landing(request: Request, locale: str):
         "intl/landing.html",
         {
             "request": request,
-            "locale": loc,
+            "intl_locale": loc,
             "cfg": cfg,
             "ui": ui,
             "all_locales": LOCALE_CONFIG,
@@ -306,7 +306,7 @@ async def intl_lab_hub(request: Request, locale: str):
         "intl/lab_hub.html",
         {
             "request": request,
-            "locale": loc,
+            "intl_locale": loc,
             "cfg": cfg,
             "ui": ui,
             "all_locales": LOCALE_CONFIG,
@@ -348,7 +348,7 @@ async def intl_asset_page(request: Request, locale: str, market: str, slug: str)
         cp["pair_slug"] = _pair_slug(cp["ticker_a"], cp["ticker_b"])
         cp["a_short"] = cp["ticker_a"].split("/")[0]
         cp["b_short"] = cp["ticker_b"].split("/")[0]
-        cp["status_label"] = ui["status_coint"] if cp.get("is_coint", 1) else ui["status_non_coint"]
+        cp["status_label"] = ui["status_coint"] if bool(cp.get("is_coint")) else ui["status_non_coint"]
         clean_pairs.append(cp)
 
     h1 = ui["asset_h1_tpl"].format(name=asset["name"], ticker=asset["ticker"])
@@ -437,7 +437,7 @@ async def intl_asset_page(request: Request, locale: str, market: str, slug: str)
         "intl/asset_page.html",
         {
             "request": request,
-            "locale": loc,
+            "intl_locale": loc,
             "cfg": cfg,
             "ui": ui,
             "all_locales": LOCALE_CONFIG,
@@ -544,7 +544,7 @@ async def intl_pair_page(request: Request, locale: str, pair_slug: str):
         "intl/pair_page.html",
         {
             "request": request,
-            "locale": loc,
+            "intl_locale": loc,
             "cfg": cfg,
             "ui": ui,
             "all_locales": LOCALE_CONFIG,
@@ -578,7 +578,7 @@ async def intl_guides_index(request: Request, locale: str):
         "intl/guides_index.html",
         {
             "request": request,
-            "locale": loc,
+            "intl_locale": loc,
             "cfg": cfg,
             "ui": ui,
             "all_locales": LOCALE_CONFIG,
@@ -656,7 +656,7 @@ async def intl_guide_detail(request: Request, locale: str, slug: str):
         "intl/guide_post.html",
         {
             "request": request,
-            "locale": loc,
+            "intl_locale": loc,
             "cfg": cfg,
             "ui": ui,
             "all_locales": LOCALE_CONFIG,

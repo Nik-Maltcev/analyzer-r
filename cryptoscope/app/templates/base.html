@@ -167,10 +167,11 @@
             navigator.wakeLock.request('screen').catch(() => {});
         }
 
-// Check the MEXC live-price status.
+// Check the MEXC live-price status only when user has active session access.
 async function updateLiveStatus() {
     try {
         const r = await fetch('/api/favorites/live-status');
+        if (!r.ok) return;
         const d = await r.json();
         const dot = document.getElementById('ws-dot');
         const txt = document.getElementById('ws-text');
@@ -183,8 +184,10 @@ async function updateLiveStatus() {
         }
     } catch(e) {}
 }
+{% if access is defined and access.has_access %}
 updateLiveStatus();
 setInterval(updateLiveStatus, 10000);
+{% endif %}
 
 function renderLucideIcons() {
     if (window.lucide) {

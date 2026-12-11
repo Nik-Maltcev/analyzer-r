@@ -995,6 +995,44 @@ MESSAGES = {
         "Tautan telah dikirim ke email Anda",
     ),
     "Вход выполнен": ("Signed in", "Acesso realizado", "Berhasil masuk"),
+    "Личный доступ": ("Personal access", "Acesso pessoal", "Akses pribadi"),
+    "Войдите, чтобы начать бесплатные 3 дня": (
+        "Sign in to start your 3-day free trial",
+        "Entre para iniciar seus 3 dias grátis",
+        "Masuk untuk mulai uji coba 3 hari gratis",
+    ),
+    "Мы отправим одноразовую ссылку на почту. Пароль и банковская карта не нужны.": (
+        "We will email you a one-time sign-in link. No password or credit card required.",
+        "Enviaremos um link único por e-mail. Sem senha ou cartão de crédito.",
+        "Kami akan mengirim tautan masuk sekali pakai ke email Anda. Tanpa kata sandi atau kartu kredit.",
+    ),
+    "Войти по magic link": (
+        "Sign in with magic link",
+        "Entrar com magic link",
+        "Masuk dengan magic link",
+    ),
+    "Пробный период завершён": (
+        "Free trial ended",
+        "Período de teste encerrado",
+        "Masa uji coba berakhir",
+    ),
+    "Продлите доступ к аналитике": (
+        "Renew analytics access",
+        "Renove o acesso à análise",
+        "Perpanjang akses analitik",
+    ),
+    "Сигналы, сканеры и портфель снова откроются сразу после подтверждения платежа.": (
+        "Signals, scanners, and portfolio unlock immediately after payment confirmation.",
+        "Sinais, scanners e carteira são liberados logo após a confirmação do pagamento.",
+        "Sinyal, pemindai, dan portofolio langsung terbuka setelah pembayaran dikonfirmasi.",
+    ),
+    "Такер (%)": ("Taker fee (%)", "Taxa taker (%)", "Biaya taker (%)"),
+    "Фандинг (%/8ч)": ("Funding (%/8h)", "Funding (%/8h)", "Funding (%/8j)"),
+    "MEXC Perpetual Futures • Такер 0.02% maker/taker • Фандинг раз в 8 часов": (
+        "MEXC Perpetual Futures • 0.02% maker/taker fee • Funding every 8 hours",
+        "MEXC Perpetual Futures • Taxa 0,02% maker/taker • Funding a cada 8 horas",
+        "MEXC Perpetual Futures • Biaya 0,02% maker/taker • Funding setiap 8 jam",
+    ),
     "Ссылка недействительна или уже использована": (
         "The link is invalid or has already been used",
         "O link é inválido ou já foi utilizado",
