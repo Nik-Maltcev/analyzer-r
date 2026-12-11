@@ -10,24 +10,6 @@
     </div>
 
     <div class="signals-mode-bar">
-        <div class="mode-switcher">
-            <button class="mode-btn active" data-mode="all" type="button"
-                    onclick="selectSignalsWorkspace(this)">
-                <i data-lucide="list-filter"></i><span>Все сигналы</span>
-            </button>
-            <button class="mode-btn" data-scanner="corrbreak" type="button"
-                    onclick="selectSignalsWorkspace(this)">
-                <i data-lucide="unlink"></i><span>Corr Breakdown</span>
-            </button>
-            <button class="mode-btn" data-scanner="momentum" type="button"
-                    onclick="selectSignalsWorkspace(this)">
-                <i data-lucide="trending-up"></i><span>Momentum</span>
-            </button>
-            <button class="mode-btn" data-scanner="drawdown" type="button"
-                    onclick="selectSignalsWorkspace(this)">
-                <i data-lucide="chart-no-axes-column-decreasing"></i><span>Drawdown</span>
-            </button>
-        </div>
         <div class="mode-filters" id="mode-filters">
             {% include "components/signal_filters.html" %}
         </div>

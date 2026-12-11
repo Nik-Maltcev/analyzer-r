@@ -76,6 +76,7 @@
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script>
         window.CRYPTOSCOPE_INITIAL_MARKET = {{ market|default(product.default_market)|tojson }};
+        window.MEANX_MARKET_FRESHNESS = {{ market_freshness|default({})|tojson }};
         window.CRYPTOSCOPE_TRANSLATIONS = {{ translations|tojson }};
         window.MEANX_ACCESS_STATE = {{ access|default({"status": "unrestricted", "has_access": true})|tojson }};
         window.MEANX_PRODUCT_VARIANT = {{ product.variant|tojson }};
@@ -91,7 +92,7 @@
             currencies: {{ paypal_currencies|default([])|tojson }}
         };
     </script>
-    <script src="/static/js/main.js?v=20261211-ui2" defer></script>
+    <script src="/static/js/main.js?v=20261211-nav3" defer></script>
 </head>
 <body>
     <div class="app-request-progress" id="app-request-progress" aria-hidden="true">
@@ -116,43 +117,24 @@
             <span class="logo-subtitle">pairs terminal</span>
         </div>
         <div class="navbar-tabs {% if is_admin %}has-admin-tab{% endif %}" id="nav-tabs">
-<a href="/app" class="nav-tab active" data-tab="signals">
-                <i class="tab-icon" data-lucide="activity"></i><span>Сигналы</span>
+            <a href="/app" class="nav-tab mode-btn active" data-tab="signals" data-mode="all"
+               onclick="return openSignalsNavTab(event, this)">
+                <i class="tab-icon" data-lucide="list-filter"></i><span>Все сигналы</span>
             </a>
-            {# Alpha and Crypto tabs disabled — hidden from navigation
-            <a href="#" class="nav-tab" data-tab="alpha" hx-get="/tab/alpha" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-sync="#main-content:replace">
-                <i class="tab-icon" data-lucide="radar"></i><span>Alpha</span>
+            <a href="/app?workspace=corrbreak" class="nav-tab mode-btn" data-tab="corrbreak" data-scanner="corrbreak"
+               onclick="return openSignalsNavTab(event, this)">
+                <i class="tab-icon" data-lucide="unlink"></i><span>Corr Breakdown</span>
             </a>
-            #}
-            {% if is_admin and short_term_lab_enabled %}
-            <a href="#" class="nav-tab" data-tab="short-term" hx-get="/tab/short-term" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-sync="#main-content:replace">
-                <i class="tab-icon" data-lucide="timer-reset"></i><span>Short-Term</span>
+            <a href="/app?workspace=momentum" class="nav-tab mode-btn" data-tab="momentum" data-scanner="momentum"
+               onclick="return openSignalsNavTab(event, this)">
+                <i class="tab-icon" data-lucide="trending-up"></i><span>Momentum</span>
             </a>
-            {% endif %}
-            {# Forward Confirmation скрыт из навигации (2026-12-11); роутер и код не тронуты
-            {% if is_admin %}
-            <a href="#" class="nav-tab" data-tab="forward-confirmation" hx-get="/tab/forward-confirmation" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-sync="#main-content:replace">
-                <i class="tab-icon" data-lucide="shield-check"></i><span>Подтверждение</span>
+            <a href="/app?workspace=drawdown" class="nav-tab mode-btn" data-tab="drawdown" data-scanner="drawdown"
+               onclick="return openSignalsNavTab(event, this)">
+                <i class="tab-icon" data-lucide="chart-no-axes-column-decreasing"></i><span>Drawdown</span>
             </a>
-            {% endif %}
-            #}
-            {# Live-сигналы скрыты из навигации (2026-12-11); роутер и код не тронуты
-            {% if is_admin %}
-            <a href="#" class="nav-tab" data-tab="live-signals" hx-get="/tab/live-signals" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-sync="#main-content:replace">
-                <i class="tab-icon" data-lucide="radio"></i><span>Live-сигналы</span>
-            </a>
-            {% endif %}
-            #}
-            {# Long Term скрыт из навигации (2026-09-15); роутер и код не тронуты
-            <a href="#" class="nav-tab" data-tab="long-term" hx-get="/tab/long-term" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-sync="#main-content:replace">
-                <i class="tab-icon" data-lucide="calendar-range"></i><span>Long Term</span>
-            </a>
-            #}
             <a href="#" class="nav-tab" data-tab="favorites" hx-get="/tab/favorites" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-sync="#main-content:replace">
                 <i class="tab-icon" data-lucide="briefcase-business"></i><span>Портфель</span>
-            </a>
-            <a href="#" class="nav-tab" data-tab="data" hx-get="/tab/data" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-sync="#main-content:replace">
-                <i class="tab-icon" data-lucide="database"></i><span>Данные</span>
             </a>
         </div>
         <div class="navbar-end">

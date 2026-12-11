@@ -1,10 +1,20 @@
-<div class="market-selector-bar">
-    <span class="market-label">Рынок:</span>
-    {% for market_id in enabled_markets %}
-    <button class="market-btn {% if market == market_id %}active{% endif %}"
-            data-market="{{ market_id }}"
-            onclick="switchMarket('{{ market_id }}')">
-        {{ market_names[market_id] }}
-    </button>
-    {% endfor %}
+<div class="market-selector-bar" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between;">
+    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span class="market-label">Рынок:</span>
+        {% for market_id in enabled_markets %}
+        <button class="market-btn {% if market == market_id %}active{% endif %}"
+                data-market="{{ market_id }}"
+                onclick="switchMarket('{{ market_id }}')">
+            {{ market_names[market_id] }}
+        </button>
+        {% endfor %}
+    </div>
+    {% set _cur_mkt = market|default(product.default_market) %}
+    {% set _cur_date = (market_freshness or {}).get(_cur_mkt) %}
+    <div id="market-freshness-pill"
+         style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-dim,#adb9c7);padding:4px 10px;border-radius:999px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.22);">
+        <span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;"></span>
+        <span>Данные актуальны</span>
+        <strong id="market-fresh-date" style="color:var(--text-primary,#f8fafc);font-family:'JetBrains Mono',monospace;">{{ _cur_date or '' }}</strong>
+    </div>
 </div>

@@ -95,6 +95,13 @@ function applyScannerVisibility(market) {
     if (ddBtn) ddBtn.style.display = (market === 'crypto') ? 'none' : '';
 }
 
+function updateMarketFreshness(market) {
+    const dateEl = document.getElementById('market-fresh-date');
+    if (!dateEl) return;
+    const map = window.MEANX_MARKET_FRESHNESS || {};
+    dateEl.textContent = map[market] || '';
+}
+
 function switchMarket(market) {
     currentMarket = market;
     window.currentMarket = market;
@@ -102,6 +109,7 @@ function switchMarket(market) {
         b.classList.toggle('active', b.dataset.market === market);
     });
     applyScannerVisibility(market);
+    updateMarketFreshness(market);
     let activeMode = document.querySelector('.mode-btn.active');
     if (market === 'crypto' && activeMode && activeMode.dataset.scanner === 'drawdown') {
         activeMode = document.querySelector('.mode-btn[data-mode="all"]') || activeMode;
@@ -110,10 +118,38 @@ function switchMarket(market) {
 }
 window.switchMarket = switchMarket;
 
+function openSignalsNavTab(event, button) {
+    const signalsTarget = document.getElementById('signals-content');
+    if (!signalsTarget) {
+        // Currently in Portfolio or another full tab: let href navigate cleanly to /app?workspace=...
+        return true;
+    }
+    if (event) event.preventDefault();
+    document.querySelectorAll('#nav-tabs .nav-tab').forEach(tab => {
+        tab.classList.toggle('active', tab === button);
+    });
+    loadSignalsWorkspace(button, selectedMarket());
+    return false;
+}
+window.openSignalsNavTab = openSignalsNavTab;
+
 function selectSignalsWorkspace(button) {
     loadSignalsWorkspace(button, selectedMarket());
 }
 window.selectSignalsWorkspace = selectSignalsWorkspace;
+
+document.addEventListener('DOMContentLoaded', () => {
+    const ws = new URLSearchParams(window.location.search).get('workspace');
+    if (ws && document.getElementById('signals-content')) {
+        const targetBtn = document.querySelector(`#nav-tabs .mode-btn[data-scanner="${ws}"]`);
+        if (targetBtn) {
+            document.querySelectorAll('#nav-tabs .nav-tab').forEach(tab => {
+                tab.classList.toggle('active', tab === targetBtn);
+            });
+            setTimeout(() => loadSignalsWorkspace(targetBtn, selectedMarket()), 80);
+        }
+    }
+});
 
 async function changeLocale(locale) {
     const response = await fetch(`/api/locale?lang=${encodeURIComponent(locale)}`, {

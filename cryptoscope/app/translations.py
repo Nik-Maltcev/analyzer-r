@@ -1270,6 +1270,7 @@ MESSAGES = {
     "оценка funding ≈ $": ("est. funding ≈ $", "funding est. ≈ $", "est. funding ≈ $"),
     "по ценам MEXC ·": ("via MEXC prices ·", "via preços MEXC ·", "via harga MEXC ·"),
     "с плечом": ("with leverage", "com alavancagem", "dengan leverage"),
+    "Данные актуальны": ("Data up to date", "Dados atualizados", "Data terkini"),
     "Можно начинать": ("Ready", "Pronto", "Siap"),
 }
 

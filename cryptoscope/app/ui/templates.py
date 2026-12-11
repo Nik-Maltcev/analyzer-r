@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import os
+import sqlite3
+import time
 
 from fastapi.templating import Jinja2Templates
 
 from app.access import is_admin_user
+from app.config import get_settings
 from app.i18n import localize_html, request_locale
 from app.pricing import (
     PAYPAL_CURRENCY_PRICING,
@@ -16,6 +19,28 @@ from app.pricing import (
 )
 from app.product import get_product_profile
 from app.translations import TRANSLATIONS
+
+_FRESHNESS_CACHE: tuple[float, dict[str, str]] | None = None
+
+
+def _get_market_freshness() -> dict[str, str]:
+    global _FRESHNESS_CACHE
+    now = time.monotonic()
+    if _FRESHNESS_CACHE and (now - _FRESHNESS_CACHE[0]) < 300.0:
+        return _FRESHNESS_CACHE[1]
+    out: dict[str, str] = {}
+    try:
+        conn = sqlite3.connect(get_settings().db_path, timeout=2.0)
+        try:
+            for market, max_date in conn.execute("SELECT market, MAX(date) FROM prices GROUP BY market"):
+                if market and max_date:
+                    out[str(market)] = str(max_date)[:10]
+        finally:
+            conn.close()
+    except Exception:
+        pass
+    _FRESHNESS_CACHE = (now, out)
+    return out
 
 
 def product_context(request):
@@ -44,6 +69,7 @@ def product_context(request):
         "locale": locale,
         "translations": TRANSLATIONS.get(locale, {}),
         "enabled_markets": enabled_markets,
+        "market_freshness": _get_market_freshness(),
         "is_admin": is_admin_user(user),
         "short_term_lab_enabled": (
             os.getenv("SHORT_TERM_LAB_ENABLED", "true").lower() == "true"
