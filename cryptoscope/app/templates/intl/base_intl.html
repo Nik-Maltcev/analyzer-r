@@ -27,6 +27,53 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/seo.css?v=20261210-1">
+    <style>
+    .seo-lang-dropdown { position: relative; display: inline-block; }
+    .seo-lang-dropdown summary {
+        list-style: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--seo-border);
+        background: rgba(255,255,255,0.03);
+        color: var(--seo-text);
+        font-size: 12px;
+        font-weight: 600;
+        user-select: none;
+    }
+    .seo-lang-dropdown summary::-webkit-details-marker { display: none; }
+    .seo-lang-dropdown summary:hover { border-color: var(--seo-accent); }
+    .seo-lang-menu {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 6px);
+        min-width: 165px;
+        background: #0b1216;
+        border: 1px solid var(--seo-border);
+        border-radius: 10px;
+        padding: 6px;
+        box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .seo-lang-menu a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 7px 10px;
+        border-radius: 6px;
+        font-size: 13px;
+        color: var(--seo-text);
+        text-decoration: none;
+    }
+    .seo-lang-menu a:hover { background: rgba(16,185,129,0.12); color: var(--seo-accent); }
+    .seo-lang-menu a.active { background: rgba(16,185,129,0.16); color: var(--seo-accent); font-weight: 600; }
+    </style>
     {% if org_ld %}<script type="application/ld+json">{{ org_ld|safe }}</script>{% endif %}
     {% block structured_data %}{% endblock %}
 </head>
@@ -44,10 +91,21 @@
                 {% if intl_locale in ('en', 'de', 'fr', 'es') %}
                 <a href="/{{ intl_locale }}/blog">Blog</a>
                 {% endif %}
-                <span style="color:var(--seo-border);">|</span>
-                {% for loc_code, loc_info in all_locales.items() %}
-                <a href="/{{ loc_code }}{{ subpath|default('/') }}" style="{% if loc_code == intl_locale %}color:var(--seo-accent);font-weight:700;{% endif %}font-size:12px;">{{ loc_info.short }}</a>
-                {% endfor %}
+                <details class="seo-lang-dropdown">
+                    <summary aria-label="Language">{{ cfg.short }} ▾</summary>
+                    <div class="seo-lang-menu">
+                        {% for loc_code, loc_info in all_locales.items() %}
+                        <a href="/{{ loc_code }}{{ subpath|default('/') }}" class="{% if loc_code == intl_locale %}active{% endif %}">
+                            <span>{{ loc_info.name }}</span>
+                            <span style="font-size:11px;opacity:0.7;">{{ loc_info.short }}</span>
+                        </a>
+                        {% endfor %}
+                        <a href="/">
+                            <span>{{ ui.footer_ru }}</span>
+                            <span style="font-size:11px;opacity:0.7;">RU</span>
+                        </a>
+                    </div>
+                </details>
             </nav>
             <div style="display:flex;align-items:center;gap:10px;">
                 <details class="seo-mobile-menu">

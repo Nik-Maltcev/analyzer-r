@@ -117,13 +117,16 @@
             </div>
             {% if product.supported_locales|length > 1 %}
             <div class="locale-switcher" aria-label="Language">
-                {% for locale_id in product.supported_locales %}
-                <button class="locale-btn {% if locale == locale_id %}active{% endif %}"
-                        type="button"
-                        onclick="changeLocale('{{ locale_id }}')">
-                    {{ locale_id|upper }}
-                </button>
-                {% endfor %}
+                <select class="locale-select"
+                        aria-label="Language"
+                        onchange="changeLocale(this.value)"
+                        style="background:var(--bg-elevated,#0f172a);color:var(--text-primary,#f8fafc);border:1px solid var(--border-color,#1e293b);border-radius:6px;padding:4px 8px;font-size:12px;font-weight:600;cursor:pointer;">
+                    {% for locale_id in product.supported_locales %}
+                    <option value="{{ locale_id }}" {% if locale == locale_id %}selected{% endif %}>
+                        {{ locale_id|upper }}
+                    </option>
+                    {% endfor %}
+                </select>
             </div>
             {% endif %}
             <div class="live-status" id="live-status">
