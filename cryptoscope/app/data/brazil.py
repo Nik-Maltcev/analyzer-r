@@ -63,10 +63,16 @@ def fetch_brazil_prices_brapi(
         for rng in ([active_range, "3mo"] if active_range != "3mo" else ["3mo"]):
             url = (
                 f"https://brapi.dev/api/quote/{sym_q}"
-                f"?range={rng}&interval=1d&token={urllib.parse.quote(token)}"
+                f"?range={rng}&interval=1d"
             )
             try:
-                req = urllib.request.Request(url, headers={"User-Agent": "meanx/1.0"})
+                req = urllib.request.Request(
+                    url,
+                    headers={
+                        "User-Agent": "meanx/1.0",
+                        "Authorization": f"Bearer {token}",
+                    },
+                )
                 with urllib.request.urlopen(req, timeout=20) as resp:
                     payload = json.loads(resp.read().decode("utf-8"))
                 results = payload.get("results") or []
