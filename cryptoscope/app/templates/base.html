@@ -4,7 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#101214">
-    <title>{{ product.name }} — Pairs Trading Terminal</title>
+    {% set _app_titles = {
+        'ru': 'Терминал парного трейдинга',
+        'en': 'Quantitative Screener & Pairs Terminal',
+        'de': 'Quantitativer Screener & Pairs-Terminal',
+        'fr': 'Screener Quantitatif & Terminal Pairs Trading',
+        'es': 'Screener Cuantitativo y Terminal de Pairs Trading',
+        'pt-BR': 'Screener Quantitativo e Terminal Long & Short',
+        'id': 'Terminal Pairs Trading & Screener Kuantitatif'
+    } %}
+    <title>{{ product.name }} — {{ _app_titles.get(locale, 'Quantitative Screener & Pairs Terminal') }}</title>
     <script>
         try {
             document.documentElement.dataset.viewMode =
