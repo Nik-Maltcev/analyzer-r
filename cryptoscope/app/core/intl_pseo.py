@@ -13,6 +13,248 @@ from app.db.database import get_connection
 
 PSEO_LOCALES: tuple[str, ...] = ("en", "de", "fr", "es")
 
+# Native DE / FR / ES titles for all 15 Trading Calculators and 30 Quant Screeners
+# (overrides EN fallback H1_Title from the Semrush matrix CSV for higher local CTR).
+LOCALIZED_PSEO_TITLES: dict[str, dict[str, str]] = {
+    # 15 Trading Calculators
+    "average-down-calculator": {
+        "de": "Aktien-Nachkaufen & Durchschnittskurs-Rechner (DCA)",
+        "fr": "Calculateur de Prix Moyen d'Achat & Moyenne à la Baisse (DCA)",
+        "es": "Calculadora de Precio Promedio de Acciones (Promediar a la Baja)",
+    },
+    "beta-hedge-ratio": {
+        "de": "Pairs-Trading Beta & Hedge-Ratio-Rechner",
+        "fr": "Calculateur de Bêta & Hedge Ratio pour Pairs Trading",
+        "es": "Calculadora de Beta y Hedge Ratio para Pairs Trading",
+    },
+    "cointegration-zscore-calculator": {
+        "de": "Pairs-Trading Spread- & Z-Score-Rechner (Kointegration)",
+        "fr": "Calculateur de Spread & Z-Score Pairs Trading (Cointégration)",
+        "es": "Calculadora de Spread y Z-Score Pairs Trading (Cointegración)",
+    },
+    "kelly-criterion-calculator": {
+        "de": "Kelly-Kriterium Rechner: Optimale Positionsgröße berechnen",
+        "fr": "Calculateur Critère de Kelly : Taille de Position Optimale",
+        "es": "Calculadora Criterio de Kelly: Tamaño Óptimo de Posición",
+    },
+    "leverage-hebel-calculator": {
+        "de": "Hebel-Rechner (Leverage) & Liquidationspreis-Rechner",
+        "fr": "Calculateur d'Effet de Levier & Prix de Liquidation",
+        "es": "Calculadora de Apalancamiento y Precio de Liquidación",
+    },
+    "max-drawdown-recovery": {
+        "de": "Max-Drawdown-Rechner & erforderliche Erholung in %",
+        "fr": "Calculateur de Drawdown Max & Récupération Nécessaire (%)",
+        "es": "Calculadora de Drawdown Máximo y Recuperación Necesaria (%)",
+    },
+    "position-size-crypto": {
+        "de": "Krypto-Positionsgrößen- & Hebel-Rechner",
+        "fr": "Calculateur de Taille de Position Crypto & Levier",
+        "es": "Calculadora de Tamaño de Posición Cripto y Apalancamiento",
+    },
+    "position-size-forex": {
+        "de": "Forex-Positionsgrößen- & Pip-Risiko-Rechner",
+        "fr": "Calculateur de Taille de Position Forex & Risque par Pip",
+        "es": "Calculadora de Tamaño de Posición Forex y Riesgo por Pip",
+    },
+    "position-size-futures": {
+        "de": "Futures-Positionsgrößen-Rechner (Tick-Wert & Risiko)",
+        "fr": "Calculateur de Taille de Position Futures (Valeur du Tick)",
+        "es": "Calculadora de Tamaño de Posición Futuros (Valor del Tick)",
+    },
+    "position-size-stocks": {
+        "de": "Aktien-Positionsgrößen-Rechner (Risiko % & Stop-Loss)",
+        "fr": "Calculateur de Taille de Position Actions (Risque % & Stop-Loss)",
+        "es": "Calculadora de Tamaño de Posición en Acciones (Riesgo % y Stop-Loss)",
+    },
+    "risk-reward-ratio": {
+        "de": "Chance-Risiko-Verhältnis (CRV) & Erwartungswert-Rechner",
+        "fr": "Calculateur de Ratio Risque/Rendement & Espérance Mathématique",
+        "es": "Calculadora de Ratio Riesgo-Beneficio y Esperanza Matemática",
+    },
+    "sharpe-sortino-calculator": {
+        "de": "Sharpe- & Sortino-Ratio Rechner für Trading-Strategien",
+        "fr": "Calculateur de Ratio de Sharpe & Sortino pour Stratégies",
+        "es": "Calculadora de Ratio Sharpe y Sortino para Estrategias",
+    },
+    "stock-correlation-calculator": {
+        "de": "Aktien- & Portfolio-Korrelationsmatrix-Rechner",
+        "fr": "Calculateur de Matrice de Corrélation Actions & Portefeuille",
+        "es": "Calculadora de Matriz de Correlación de Acciones y Cartera",
+    },
+    "stock-profit-return-calculator": {
+        "de": "Aktien-Gewinn-, Rendite- (ROI) & Drawdown-Rechner",
+        "fr": "Calculateur de Profit, ROI & Drawdown sur Actions",
+        "es": "Calculadora de Beneficio, ROI y Drawdown en Acciones",
+    },
+    "stock-sparplan-compounding": {
+        "de": "Aktien-Sparplan- & Zinseszins-Rechner",
+        "fr": "Calculateur d'Épargne en Actions & Intérêts Composés",
+        "es": "Calculadora de Plan de Inversión en Acciones e Interés Compuesto",
+    },
+    # 30 Quant Screeners
+    "bank-pairs-screener": {
+        "de": "US- & EU-Bankaktien Pairs-Trading-Screener",
+        "fr": "Screener Pairs Trading Actions Bancaires US & Europe",
+        "es": "Screener de Pairs Trading de Bancos EE.UU. y Europa",
+    },
+    "cac-40-screener": {
+        "de": "CAC-40 Aktien-Screener (Frankreich · Quant-Statistik)",
+        "fr": "Screener Actions CAC 40 (France · Z-Score & Volatilité)",
+        "es": "Screener de Acciones CAC 40 (Francia · Análisis Cuantitativo)",
+    },
+    "crypto-btc-correlation": {
+        "de": "Krypto-Screener: Altcoins mit höchster & niedrigster BTC-Korrelation",
+        "fr": "Screener Crypto : Altcoins les Plus & Moins Corrélés au BTC",
+        "es": "Screener Cripto: Altcoins con Mayor y Menor Correlación con BTC",
+    },
+    "crypto-mean-reversion": {
+        "de": "Krypto Mean-Reversion- & Extrem-Z-Score-Screener",
+        "fr": "Screener Crypto Mean Reversion & Z-Score Extrême",
+        "es": "Screener Cripto de Reversión a la Media y Z-Score Extremo",
+    },
+    "crypto-oversold-rsi": {
+        "de": "Überverkaufte Kryptowährungen Screener (4H & Tages-RSI)",
+        "fr": "Screener Cryptos Survendues (RSI 4H & Journalier)",
+        "es": "Screener de Criptomonedas Sobrevendidas (RSI 4H y Diario)",
+    },
+    "crypto-pairs-cointegration": {
+        "de": "Kointegrierte Krypto-Paare Screener (BTC/ETH/Altcoins)",
+        "fr": "Screener de Paires Crypto Cointégrées (BTC/ETH/Altcoins)",
+        "es": "Screener de Pares Cripto Cointegrados (BTC/ETH/Altcoins)",
+    },
+    "dax-40-screener": {
+        "de": "DAX-40 Aktien-Screener (Deutschland · Z-Score & Statistik)",
+        "fr": "Screener Actions DAX 40 (Allemagne · Analyse Quantitative)",
+        "es": "Screener de Acciones DAX 40 (Alemania · Estadística Cuantitativa)",
+    },
+    "dividend-pullback-screener": {
+        "de": "Überverkaufte Dividenden-Aristokraten Screener (Pullback)",
+        "fr": "Screener d'Aristocrates du Dividende Survendus (Pullback)",
+        "es": "Screener de Aristócratas del Dividendo Sobrevendidos",
+    },
+    "energy-pairs-screener": {
+        "de": "Energie- & Ölaktien Pairs-Trading-Screener",
+        "fr": "Screener Pairs Trading Actions Énergie & Pétrole",
+        "es": "Screener de Pares de Acciones de Energía y Petróleo",
+    },
+    "etf-mean-reversion": {
+        "de": "ETF Mean-Reversion- & Sektorrotations-Screener",
+        "fr": "Screener ETF Mean Reversion & Rotation Sectorielle",
+        "es": "Screener ETF de Reversión a la Media y Rotación Sectorial",
+    },
+    "euro-stoxx-50-screener": {
+        "de": "Euro Stoxx 50 Quant-Screener (Korrelation & Z-Score)",
+        "fr": "Screener Quantitatif Euro Stoxx 50 (Corrélation & Z-Score)",
+        "es": "Screener Cuantitativo Euro Stoxx 50 (Correlación y Z-Score)",
+    },
+    "ftse-100-screener": {
+        "de": "FTSE-100 Aktien-Screener (Großbritannien · Quant-Labor)",
+        "fr": "Screener Actions FTSE 100 (Royaume-Uni · Labo Quant)",
+        "es": "Screener de Acciones FTSE 100 (Reino Unido · Análisis Quant)",
+    },
+    "gap-down-reversion": {
+        "de": "Overnight Gap-Down Mean-Reversion Aktien-Screener",
+        "fr": "Screener Actions Gap Baissier & Retour à la Moyenne",
+        "es": "Screener de Acciones con Gap Bajista y Reversión a la Media",
+    },
+    "halal-shariah-stock-screener": {
+        "de": "Halal- & Scharia-konformer Quant-Aktien-Screener",
+        "fr": "Screener d'Actions Quantitatif Halal & Conforme à la Charia",
+        "es": "Screener Cuantitativo de Acciones Halal y Sharia",
+    },
+    "high-volatility-stocks": {
+        "de": "Aktien mit hoher Volatilität & ATR-Screener",
+        "fr": "Screener d'Actions à Forte Volatilité & ATR",
+        "es": "Screener de Acciones de Alta Volatilidad y ATR",
+    },
+    "ibex-35-screener": {
+        "de": "IBEX-35 Aktien-Screener (Spanien · Quant-Analyse)",
+        "fr": "Screener Actions IBEX 35 (Espagne · Analyse Quantitative)",
+        "es": "Screener de Acciones IBEX 35 (España · Z-Score y Estadística)",
+    },
+    "low-volatility-stocks": {
+        "de": "Aktien mit niedriger Volatilität & hoher Sharpe-Ratio",
+        "fr": "Screener d'Actions Faible Volatilité & Haut Ratio de Sharpe",
+        "es": "Screener de Acciones de Baja Volatilidad y Alto Ratio Sharpe",
+    },
+    "mean-reversion-stocks": {
+        "de": "Mean-Reversion Aktien-Screener (Extreme Z-Scores)",
+        "fr": "Screener Actions Mean Reversion (Z-Scores Extrêmes)",
+        "es": "Screener de Acciones de Reversión a la Media (Z-Score Extremo)",
+    },
+    "momentum-stock-screener": {
+        "de": "Momentum- & Ausbruchs-Aktien-Screener (Quant-Filter)",
+        "fr": "Screener d'Actions Momentum & Breakout Quantitatif",
+        "es": "Screener de Acciones con Alto Momentum y Ruptura",
+    },
+    "nasdaq-100-screener": {
+        "de": "Nasdaq-100 Quantitativer Aktien-Screener",
+        "fr": "Screener Quantitatif d'Actions Nasdaq 100",
+        "es": "Screener Cuantitativo de Acciones Nasdaq 100",
+    },
+    "overbought-rsi-stocks": {
+        "de": "Am stärksten überkaufte Aktien heute (RSI > 70 Screener)",
+        "fr": "Actions les Plus Surachetées Aujourd'hui (Screener RSI > 70)",
+        "es": "Acciones Más Sobrecompradas Hoy (Screener RSI > 70)",
+    },
+    "oversold-rsi-stocks": {
+        "de": "Am stärksten überverkaufte Aktien heute (RSI < 30 Screener)",
+        "fr": "Actions les Plus Survendues Aujourd'hui (Screener RSI < 30)",
+        "es": "Acciones Más Sobrevendidas Hoy (Screener RSI < 30)",
+    },
+    "pairs-trading-cointegration": {
+        "de": "Kointegrierte Aktienpaare Screener (Live Z-Score)",
+        "fr": "Screener de Paires d'Actions Cointégrées (Z-Score Live)",
+        "es": "Screener de Pares de Acciones Cointegrados (Z-Score en Vivo)",
+    },
+    "penny-stock-screener": {
+        "de": "Liquide Penny-Stocks Volatilitäts-Screener",
+        "fr": "Screener de Volatilité Penny Stocks Liquides",
+        "es": "Screener de Volatilidad de Penny Stocks Líquidas",
+    },
+    "pharma-pairs-screener": {
+        "de": "Pharma- & Biotech-Aktien Pairs-Trading-Screener",
+        "fr": "Screener Pairs Trading Actions Pharma & Biotech",
+        "es": "Screener de Pairs Trading de Acciones Pharma y Biotech",
+    },
+    "semiconductor-pairs-screener": {
+        "de": "Halbleiter-Aktien Pairs-Trading & Korrelations-Screener",
+        "fr": "Screener Pairs Trading & Corrélation Semi-Conducteurs",
+        "es": "Screener de Pares y Correlación de Semiconductores",
+    },
+    "sp500-mean-reversion": {
+        "de": "S&P 500 Mean-Reversion- & Pullback-Screener",
+        "fr": "Screener S&P 500 Mean Reversion & Pullback",
+        "es": "Screener S&P 500 de Reversión a la Media y Pullback",
+    },
+    "stock-screener-free": {
+        "de": "Kostenloser Quantitativer Aktien-Screener (US & EU)",
+        "fr": "Screener d'Actions Quantitatif Gratuit (US & Europe)",
+        "es": "Screener Cuantitativo de Acciones Gratis (EE.UU. y Europa)",
+    },
+    "swing-trading-screener": {
+        "de": "Swing-Trading Aktien-Screener (Bollinger & Z-Score)",
+        "fr": "Screener d'Actions Swing Trading (Bollinger & Z-Score)",
+        "es": "Screener de Acciones para Swing Trading (Bollinger y Z-Score)",
+    },
+    "undervalued-growth-stocks": {
+        "de": "Unterbewertete Wachstumsaktien Quant-Screener",
+        "fr": "Screener Quantitatif d'Actions de Croissance Sous-Évaluées",
+        "es": "Screener Cuantitativo de Acciones de Crecimiento Infravaloradas",
+    },
+}
+
+
+def _localize_pseo_row(row: dict[str, Any]) -> dict[str, Any]:
+    loc = str(row.get("locale") or "en").lower()
+    if loc != "en" and row.get("url_path"):
+        slug = str(row["url_path"]).rstrip("/").split("/")[-1].lower()
+        localized = LOCALIZED_PSEO_TITLES.get(slug, {}).get(loc)
+        if localized:
+            row["h1_title"] = localized
+    return row
+
 
 def _db_path() -> Path:
     return Path(get_settings().intl_pseo_db_path)
@@ -30,7 +272,7 @@ async def get_pseo_page_by_path(url_path: str) -> dict[str, Any] | None:
             (norm,),
         )
         row = await cur.fetchone()
-        return dict(row) if row else None
+        return _localize_pseo_row(dict(row)) if row else None
 
 
 async def get_pseo_by_locale_and_layer(
@@ -57,7 +299,7 @@ async def get_pseo_by_locale_and_layer(
             """,
             (locale.lower(), page_layer, max_p, limit),
         )
-        return [dict(r) for r in await cur.fetchall()]
+        return [_localize_pseo_row(dict(r)) for r in await cur.fetchall()]
 
 
 async def get_related_pseo(page: dict[str, Any], limit: int = 8) -> list[dict[str, Any]]:
@@ -68,7 +310,7 @@ async def get_related_pseo(page: dict[str, Any], limit: int = 8) -> list[dict[st
         conn.row_factory = aiosqlite.Row
         cur = await conn.execute(
             """
-            SELECT url_path, h1_title, page_layer, sector, priority
+            SELECT url_path, locale, h1_title, page_layer, sector, priority
             FROM intl_pseo_pages
             WHERE locale = ? AND url_path != ? AND priority_rank <= ?
               AND (sector = ? OR page_layer = ?)
@@ -85,7 +327,7 @@ async def get_related_pseo(page: dict[str, Any], limit: int = 8) -> list[dict[st
                 limit,
             ),
         )
-        return [dict(r) for r in await cur.fetchall()]
+        return [_localize_pseo_row(dict(r)) for r in await cur.fetchall()]
 
 
 async def get_pseo_sitemap_urls(
@@ -143,7 +385,7 @@ async def get_bofu_article_by_path(url_path: str) -> dict[str, Any] | None:
             (norm,),
         )
         row = await cur.fetchone()
-        return dict(row) if row else None
+        return _localize_pseo_row(dict(row)) if row else None
 
 
 async def list_bofu_articles(locale: str) -> list[dict[str, Any]]:
