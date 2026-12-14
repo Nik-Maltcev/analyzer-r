@@ -9,7 +9,7 @@ from typing import Any
 from xml.sax.saxutils import escape as xml_escape
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from app.api.seo import _base_url, _organization_ld
 from app.config import get_settings
@@ -820,6 +820,24 @@ async def _render_pseo_page(request: Request, locale: str, subpath: str) -> HTML
             "bofu_links": (await list_bofu_articles(loc))[:3],
         },
     )
+
+
+@router.get("/{locale}/app", include_in_schema=False)
+async def intl_app_redirect(request: Request, locale: str):
+    """Redirect legacy pSEO /{locale}/app?... links to localized /app?lang=..."""
+    from urllib.parse import urlencode
+    loc = locale.lower()
+    if loc not in LOCALE_CONFIG:
+        raise HTTPException(status_code=404, detail="Locale not supported")
+    params = dict(request.query_params)
+    params["lang"] = "pt-BR" if loc == "pt-br" else loc
+    if loc in ("de", "fr", "es") and "currency" not in params:
+        params["currency"] = "EUR"
+    if params.get("type") == "crypto" and "market" not in params:
+        params["market"] = "crypto"
+    elif "asset" in params and "market" not in params:
+        params["market"] = "stocks"
+    return RedirectResponse(url=f"/app?{urlencode(params)}", status_code=301)
 
 
 @router.get("/{locale}/calculators/{slug}", response_class=HTMLResponse)

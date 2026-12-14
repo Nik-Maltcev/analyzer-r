@@ -92,7 +92,10 @@
     <h1>{{ page.h1_title }}</h1>
     <p class="seo-lead">{{ content.lead }}</p>
     <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
-        <a class="seo-cta-btn" href="{{ page.app_prefill_url or ('/app?lang=en') }}">{{ content.copy.open_prefill }} →</a>
+        {% set _prefill = page.app_prefill_url or '/app?lang=' ~ intl_locale %}
+        {% set _prefill = _prefill.replace('/' ~ intl_locale ~ '/app', '/app') %}
+        {% set _sep = '&' if '?' in _prefill else '?' %}
+        <a class="seo-cta-btn" rel="nofollow" href="{{ _prefill }}{{ _sep }}lang={{ intl_locale }}{{ '&currency=EUR' if intl_locale in ('de', 'fr', 'es') else '' }}">{{ content.copy.open_prefill }} →</a>
         <a class="seo-page-btn" href="/{{ intl_locale }}/lab">{{ ui.nav_lab }}</a>
         <a class="seo-page-btn" href="/{{ intl_locale }}/blog">{{ content.copy.nav_blog }}</a>
     </div>
