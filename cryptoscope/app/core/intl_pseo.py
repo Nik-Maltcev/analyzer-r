@@ -388,6 +388,14 @@ async def get_bofu_article_by_path(url_path: str) -> dict[str, Any] | None:
         return _localize_pseo_row(dict(row)) if row else None
 
 
+STAGE_LABELS: dict[str, dict[str, str]] = {
+    "en": {"BOFU": "Comparison", "MOFU": "Quant Study", "TOFU": "Methodology"},
+    "de": {"BOFU": "Vergleich", "MOFU": "Quant-Studie", "TOFU": "Methodik"},
+    "fr": {"BOFU": "Comparatif", "MOFU": "Étude Quant", "TOFU": "Méthodologie"},
+    "es": {"BOFU": "Comparativa", "MOFU": "Estudio Quant", "TOFU": "Metodología"},
+}
+
+
 async def list_bofu_articles(locale: str) -> list[dict[str, Any]]:
     db_file = _db_path()
     if not db_file.exists():
@@ -402,10 +410,12 @@ async def list_bofu_articles(locale: str) -> list[dict[str, Any]]:
             (loc,),
         )
         rows = [dict(r) for r in await cur.fetchall()]
+    stage_map = STAGE_LABELS.get(loc, STAGE_LABELS["en"])
     for r in rows:
         content = build_bofu_content(r, loc)
         r["title"] = content["title"]
         r["meta_desc"] = content["meta_desc"]
+        r["stage_label"] = stage_map.get(str(r.get("funnel_stage") or "").upper(), stage_map["BOFU"])
     return rows
 
 
@@ -1191,5 +1201,8 @@ def build_bofu_content(row: dict[str, Any], locale: str) -> dict[str, Any]:
         "table": table,
         "sections": sections,
         "faqs": faqs,
+        "stage_label": STAGE_LABELS.get(loc, STAGE_LABELS["en"]).get(
+            str(row.get("funnel_stage") or "").upper(), "Comparison"
+        ),
         "updated_at": "2026-12-11",
     }

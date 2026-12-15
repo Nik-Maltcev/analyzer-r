@@ -140,7 +140,7 @@
     <div class="seo-cards-grid">
         {% for b in bofu_articles %}
         <a class="seo-card" href="{{ b.url_path }}">
-            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ b.funnel_stage }}</div>
+            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ b.stage_label }}</div>
             <div class="seo-card-title">{{ b.title }}</div>
             <div class="seo-card-meta">{{ b.meta_desc }}</div>
         </a>

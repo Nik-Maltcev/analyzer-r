@@ -22,7 +22,7 @@
 
 <article>
     <section class="seo-hero">
-        <div class="seo-kicker">{{ row.funnel_stage }} · {{ article.updated_at }}</div>
+        <div class="seo-kicker">{{ article.stage_label }} · {{ article.updated_at }}</div>
         <h1>{{ article.title }}</h1>
         <p class="seo-lead">{{ article.lead }}</p>
         <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
@@ -110,7 +110,7 @@
     <div class="seo-cards-grid">
         {% for a in other_articles %}
         <a class="seo-card" href="{{ a.url_path }}">
-            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ a.funnel_stage }}</div>
+            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ a.stage_label }}</div>
             <div class="seo-card-title">{{ a.title }}</div>
         </a>
         {% endfor %}

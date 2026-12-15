@@ -22,7 +22,7 @@
     <div class="seo-cards-grid">
         {% for a in articles %}
         <a class="seo-card" href="{{ a.url_path }}">
-            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ a.funnel_stage }}</div>
+            <div class="seo-card-meta" style="color:var(--seo-accent); margin-bottom:4px;">{{ a.stage_label }}</div>
             <div class="seo-card-title">{{ a.title }}</div>
             <div class="seo-card-meta">{{ a.meta_desc }}</div>
         </a>
