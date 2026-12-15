@@ -833,6 +833,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else if (authResult === 'invalid') {
         openAuthModal();
         setAuthMessage('Ссылка недействительна или уже использована', 'error');
+    } else if (authResult === 'google_error' || authResult === 'google_unavailable') {
+        openAuthModal();
+        setAuthMessage('Не удалось войти через Google. Попробуйте ещё раз или используйте email', 'error');
+    } else if (authResult === 'google_cancelled') {
+        openAuthModal();
+        setAuthMessage('Вход через Google отменён', 'error');
     }
     const checkoutPlans = ['month', 'month30', 'year'];
     if (checkoutPlans.includes(checkoutPlan)) {

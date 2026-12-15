@@ -9,6 +9,7 @@ import time
 from fastapi.templating import Jinja2Templates
 
 from app.access import is_admin_user
+from app.auth import google_oauth_is_configured
 from app.config import get_settings
 from app.i18n import localize_html, request_locale
 from app.pricing import (
@@ -71,6 +72,7 @@ def product_context(request):
         "enabled_markets": enabled_markets,
         "market_freshness": _get_market_freshness(),
         "is_admin": is_admin_user(user),
+        "google_oauth_enabled": google_oauth_is_configured(),
         "short_term_lab_enabled": (
             os.getenv("SHORT_TERM_LAB_ENABLED", "true").lower() == "true"
         ),

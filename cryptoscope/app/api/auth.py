@@ -20,6 +20,7 @@ from app.auth import (
     AuthUser,
     auth_is_configured,
     get_current_user,
+    google_oauth_is_configured,
     hash_auth_token,
     require_current_user,
 )
@@ -29,6 +30,10 @@ from app.i18n import request_locale, translate_text
 from app.product import get_product_profile
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+GOOGLE_OAUTH_COOKIE_NAME = "meanx_google_oauth"
+GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+GOOGLE_USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo"
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 EMAIL_CONTEXT: ContextVar[tuple[str, str] | None] = ContextVar(
     "email_context",
@@ -335,11 +340,93 @@ async def request_magic_link(payload: MagicLinkPayload, request: Request):
     }
 
 
+async def _upsert_user_and_create_session(
+    conn,
+    email: str,
+    settings,
+) -> str:
+    now = datetime.now(UTC)
+    cursor = await conn.execute(
+        "SELECT id FROM auth_users WHERE email = ? LIMIT 1",
+        (email,),
+    )
+    user_row = await cursor.fetchone()
+    user_id = str(user_row["id"]) if user_row else str(uuid4())
+    if user_row:
+        await conn.execute(
+            "UPDATE auth_users SET last_login_at = datetime('now') WHERE id = ?",
+            (user_id,),
+        )
+    else:
+        await conn.execute(
+            """
+            INSERT INTO auth_users (
+                id, email, last_login_at, trial_started_at, trial_ends_at
+            )
+            VALUES (
+                ?, ?, datetime('now'), datetime('now'),
+                datetime('now', '+' || ? || ' days')
+            )
+            """,
+            (user_id, email, max(1, int(settings.trial_days))),
+        )
+
+    legacy_owner = settings.auth_legacy_owner_email.strip().lower()
+    if legacy_owner and email == legacy_owner:
+        await conn.execute(
+            """
+            UPDATE favorites
+            SET user_id = ?
+            WHERE user_id = 'local'
+            """,
+            (user_id,),
+        )
+
+    session_token = secrets.token_urlsafe(32)
+    session_hash = hash_auth_token(session_token)
+    session_expires = now + timedelta(days=settings.auth_session_days)
+    await conn.execute(
+        """
+        INSERT INTO auth_sessions (token_hash, user_id, expires_at)
+        VALUES (?, ?, ?)
+        """,
+        (session_hash, user_id, _utc_sql(session_expires)),
+    )
+    await conn.execute(
+        """
+        DELETE FROM auth_sessions
+        WHERE expires_at <= datetime('now')
+        """
+    )
+    return session_token
+
+
+def _session_redirect_response(
+    request: Request,
+    redirect_path: str,
+    session_token: str,
+    settings,
+) -> RedirectResponse:
+    response = RedirectResponse(
+        url=_with_auth_result(redirect_path, "success"),
+        status_code=303,
+    )
+    response.set_cookie(
+        SESSION_COOKIE_NAME,
+        session_token,
+        max_age=settings.auth_session_days * 24 * 60 * 60,
+        httponly=True,
+        secure=_cookie_is_secure(request),
+        samesite="lax",
+        path="/",
+    )
+    return response
+
+
 @router.get("/verify")
 async def verify_magic_link(token: str, request: Request):
     settings = get_settings()
     token_hash = hash_auth_token(token)
-    now = datetime.now(UTC)
 
     async with get_connection() as conn:
         cursor = await conn.execute(
@@ -371,73 +458,114 @@ async def verify_magic_link(token: str, request: Request):
 
         email = str(magic_row["email"])
         redirect_path = _safe_redirect_path(magic_row["redirect_path"])
-        cursor = await conn.execute(
-            "SELECT id FROM auth_users WHERE email = ? LIMIT 1",
-            (email,),
-        )
-        user_row = await cursor.fetchone()
-        user_id = str(user_row["id"]) if user_row else str(uuid4())
-        if user_row:
-            await conn.execute(
-                "UPDATE auth_users SET last_login_at = datetime('now') WHERE id = ?",
-                (user_id,),
-            )
-        else:
-            await conn.execute(
-                """
-                INSERT INTO auth_users (
-                    id, email, last_login_at, trial_started_at, trial_ends_at
-                )
-                VALUES (
-                    ?, ?, datetime('now'), datetime('now'),
-                    datetime('now', '+' || ? || ' days')
-                )
-                """,
-                (user_id, email, max(1, int(settings.trial_days))),
-            )
-
-        legacy_owner = settings.auth_legacy_owner_email.strip().lower()
-        if legacy_owner and email == legacy_owner:
-            await conn.execute(
-                """
-                UPDATE favorites
-                SET user_id = ?
-                WHERE user_id = 'local'
-                """,
-                (user_id,),
-            )
-
-        session_token = secrets.token_urlsafe(32)
-        session_hash = hash_auth_token(session_token)
-        session_expires = now + timedelta(days=settings.auth_session_days)
-        await conn.execute(
-            """
-            INSERT INTO auth_sessions (token_hash, user_id, expires_at)
-            VALUES (?, ?, ?)
-            """,
-            (session_hash, user_id, _utc_sql(session_expires)),
-        )
-        await conn.execute(
-            """
-            DELETE FROM auth_sessions
-            WHERE expires_at <= datetime('now')
-            """
-        )
+        session_token = await _upsert_user_and_create_session(conn, email, settings)
         await conn.commit()
 
-    response = RedirectResponse(
-        url=_with_auth_result(redirect_path, "success"),
-        status_code=303,
+    return _session_redirect_response(request, redirect_path, session_token, settings)
+
+
+@router.get("/google/start")
+async def google_oauth_start(request: Request, next: str | None = None):
+    settings = get_settings()
+    if not google_oauth_is_configured():
+        return RedirectResponse(url="/app?auth=google_unavailable", status_code=303)
+
+    redirect_path = _safe_redirect_path(next or "/app")
+    state = secrets.token_urlsafe(24)
+    callback_url = f"{_base_url(request)}/api/auth/google/callback"
+    params = urlencode(
+        {
+            "client_id": settings.google_client_id.strip(),
+            "redirect_uri": callback_url,
+            "response_type": "code",
+            "scope": "openid email profile",
+            "state": state,
+            "prompt": "select_account",
+        }
     )
+    response = RedirectResponse(url=f"{GOOGLE_AUTH_URL}?{params}", status_code=302)
     response.set_cookie(
-        SESSION_COOKIE_NAME,
-        session_token,
-        max_age=settings.auth_session_days * 24 * 60 * 60,
+        GOOGLE_OAUTH_COOKIE_NAME,
+        f"{state}|{redirect_path}",
+        max_age=600,
         httponly=True,
         secure=_cookie_is_secure(request),
         samesite="lax",
         path="/",
     )
+    return response
+
+
+@router.get("/google/callback")
+async def google_oauth_callback(
+    request: Request,
+    code: str | None = None,
+    state: str | None = None,
+    error: str | None = None,
+):
+    settings = get_settings()
+    raw_cookie = request.cookies.get(GOOGLE_OAUTH_COOKIE_NAME, "")
+    expected_state = ""
+    redirect_path = "/app"
+    if "|" in raw_cookie:
+        expected_state, saved_path = raw_cookie.split("|", 1)
+        redirect_path = _safe_redirect_path(saved_path)
+
+    def _error_redirect(reason: str) -> RedirectResponse:
+        resp = RedirectResponse(
+            url=_with_auth_result(redirect_path, reason),
+            status_code=303,
+        )
+        resp.delete_cookie(GOOGLE_OAUTH_COOKIE_NAME, path="/")
+        return resp
+
+    if not google_oauth_is_configured():
+        return _error_redirect("google_unavailable")
+    if error or not code or not state or not expected_state:
+        return _error_redirect("google_cancelled")
+    if not secrets.compare_digest(state, expected_state):
+        return _error_redirect("google_error")
+
+    callback_url = f"{_base_url(request)}/api/auth/google/callback"
+    try:
+        async with httpx.AsyncClient(timeout=15) as client:
+            token_resp = await client.post(
+                GOOGLE_TOKEN_URL,
+                data={
+                    "code": code,
+                    "client_id": settings.google_client_id.strip(),
+                    "client_secret": settings.google_client_secret.strip(),
+                    "redirect_uri": callback_url,
+                    "grant_type": "authorization_code",
+                },
+                headers={"Accept": "application/json"},
+            )
+            token_resp.raise_for_status()
+            token_data = token_resp.json()
+            access_token = str(token_data.get("access_token") or "").strip()
+            if not access_token:
+                return _error_redirect("google_error")
+
+            userinfo_resp = await client.get(
+                GOOGLE_USERINFO_URL,
+                headers={"Authorization": f"Bearer {access_token}"},
+            )
+            userinfo_resp.raise_for_status()
+            userinfo = userinfo_resp.json()
+    except (httpx.HTTPError, ValueError):
+        return _error_redirect("google_error")
+
+    raw_email = str(userinfo.get("email") or "").strip().lower()
+    email_verified = bool(userinfo.get("email_verified"))
+    if not raw_email or not email_verified or not EMAIL_PATTERN.fullmatch(raw_email):
+        return _error_redirect("google_error")
+
+    async with get_connection() as conn:
+        session_token = await _upsert_user_and_create_session(conn, raw_email, settings)
+        await conn.commit()
+
+    response = _session_redirect_response(request, redirect_path, session_token, settings)
+    response.delete_cookie(GOOGLE_OAUTH_COOKIE_NAME, path="/")
     return response
 
 
@@ -450,12 +578,14 @@ async def auth_me(user: AuthUser | None = Depends(get_current_user)):
         return {
             "authenticated": False,
             "auth_available": auth_is_configured(),
+            "google_oauth_enabled": google_oauth_is_configured(),
             "email": None,
             "access": access.as_dict(),
         }
     return {
         "authenticated": True,
         "auth_available": True,
+        "google_oauth_enabled": google_oauth_is_configured(),
         "email": user.email,
         "access": access.as_dict(),
     }

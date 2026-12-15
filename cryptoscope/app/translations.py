@@ -1011,6 +1011,31 @@ MESSAGES = {
         "Entrar com magic link",
         "Masuk dengan magic link",
     ),
+    "Войти через Google": (
+        "Continue with Google",
+        "Continuar com o Google",
+        "Lanjutkan dengan Google",
+    ),
+    "или по email": (
+        "or with email",
+        "ou por e-mail",
+        "atau dengan email",
+    ),
+    "Войдите через Google или по одноразовой ссылке на почту. Пароль и банковская карта не нужны.": (
+        "Sign in with Google or a one-time email link. No password or credit card required.",
+        "Entre com o Google ou por um link único por e-mail. Sem senha nem cartão.",
+        "Masuk dengan Google atau tautan email sekali pakai. Tanpa kata sandi atau kartu kredit.",
+    ),
+    "Не удалось войти через Google. Попробуйте ещё раз или используйте email": (
+        "Google sign-in failed. Please try again or use email",
+        "Falha ao entrar com o Google. Tente novamente ou use seu e-mail",
+        "Gagal masuk dengan Google. Coba lagi atau gunakan email",
+    ),
+    "Вход через Google отменён": (
+        "Google sign-in was cancelled",
+        "Login com o Google cancelado",
+        "Login dengan Google dibatalkan",
+    ),
     "Пробный период завершён": (
         "Free trial ended",
         "Período de teste encerrado",

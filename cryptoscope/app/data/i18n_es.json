@@ -519,5 +519,10 @@
   "на входе": "en entrada",
   "оценка funding ≈ $": "funding est. ≈ $",
   "по ценам MEXC ·": "vía precios MEXC ·",
-  "с плечом": "con apalancamiento"
+  "с плечом": "con apalancamiento",
+  "Войти через Google": "Continuar con Google",
+  "или по email": "o con correo electrónico",
+  "Войдите через Google или по одноразовой ссылке на почту. Пароль и банковская карта не нужны.": "Inicia sesión con Google o con un enlace único por correo. Sin contraseña ni tarjeta.",
+  "Не удалось войти через Google. Попробуйте ещё раз или используйте email": "Error al iniciar sesión con Google. Inténtalo de nuevo o usa tu correo",
+  "Вход через Google отменён": "Inicio de sesión con Google cancelado"
 }

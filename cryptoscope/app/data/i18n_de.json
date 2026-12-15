@@ -519,5 +519,10 @@
   "на входе": "beim Einstieg",
   "оценка funding ≈ $": "gesch. Funding ≈ $",
   "по ценам MEXC ·": "via MEXC-Kurse ·",
-  "с плечом": "mit Hebel"
+  "с плечом": "mit Hebel",
+  "Войти через Google": "Mit Google fortfahren",
+  "или по email": "oder per E-Mail",
+  "Войдите через Google или по одноразовой ссылке на почту. Пароль и банковская карта не нужны.": "Melden Sie sich mit Google oder einem Einmal-Link per E-Mail an. Kein Passwort, keine Kreditkarte erforderlich.",
+  "Не удалось войти через Google. Попробуйте ещё раз или используйте email": "Google-Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut oder nutzen Sie E-Mail",
+  "Вход через Google отменён": "Google-Anmeldung abgebrochen"
 }

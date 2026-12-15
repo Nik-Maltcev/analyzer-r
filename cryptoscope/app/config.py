@@ -55,6 +55,8 @@ class Settings(BaseSettings):
     auth_legacy_owner_email: str = ""
     auth_admin_emails: str = ""
     trial_days: int = 3
+    google_client_id: str = ""
+    google_client_secret: str = ""
 
     payanyway_account_id: str = ""
     payanyway_integrity_code: str = ""

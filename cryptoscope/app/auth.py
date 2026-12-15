@@ -45,8 +45,16 @@ async def get_current_user(request: Request) -> AuthUser | None:
     return AuthUser(id=str(row["id"]), email=str(row["email"]))
 
 
+def google_oauth_is_configured() -> bool:
+    settings = get_settings()
+    return bool(
+        settings.google_client_id.strip()
+        and settings.google_client_secret.strip()
+    )
+
+
 def auth_is_configured() -> bool:
-    return bool(get_settings().resend_api_key.strip())
+    return bool(get_settings().resend_api_key.strip()) or google_oauth_is_configured()
 
 
 async def get_current_or_legacy_user(request: Request) -> AuthUser | None:
