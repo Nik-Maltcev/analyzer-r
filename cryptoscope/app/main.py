@@ -120,7 +120,29 @@ app = FastAPI(
     description="Crypto/stock/forex pairs trading analysis terminal",
     version="1.0.0",
     lifespan=lifespan,
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault(
+        "Permissions-Policy",
+        "camera=(), microphone=(), geolocation=()",
+    )
+    forwarded_proto = request.headers.get("x-forwarded-proto", "").split(",", 1)[0].strip().lower()
+    if forwarded_proto == "https" or request.url.scheme == "https":
+        response.headers.setdefault(
+            "Strict-Transport-Security",
+            "max-age=31536000; includeSubDomains",
+        )
+    return response
 
 
 @app.middleware("http")
@@ -335,10 +357,15 @@ async def app_page(
     requested_lang = request.query_params.get("lang")
     if requested_lang and requested_lang in get_product_profile().supported_locales:
         from app.i18n import LOCALE_COOKIE_NAME
+        is_https = (
+            request.headers.get("x-forwarded-proto", "").split(",", 1)[0].strip().lower() == "https"
+            or request.url.scheme == "https"
+        )
         response.set_cookie(
             key=LOCALE_COOKIE_NAME,
             value=requested_lang,
             max_age=365 * 24 * 60 * 60,
+            secure=is_https,
             samesite="lax",
             path="/",
         )

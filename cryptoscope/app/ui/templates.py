@@ -110,11 +110,16 @@ class LocalizedJinja2Templates(Jinja2Templates):
             response.headers["content-length"] = str(len(response.body))
         q_cur = (request.query_params.get("currency") or "").strip().upper()
         if q_cur in PAYPAL_CURRENCY_PRICING:
+            is_https = (
+                request.headers.get("x-forwarded-proto", "").split(",", 1)[0].strip().lower() == "https"
+                or request.url.scheme == "https"
+            )
             response.set_cookie(
                 "meanx_currency",
                 q_cur,
                 max_age=365 * 24 * 3600,
                 path="/",
+                secure=is_https,
                 samesite="lax",
             )
         return response

@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import json
+
+
+def _safe_json_ld(data) -> str:
+    return _safe_json_ld(data).replace("<", "\\u003c")
 import time
 from datetime import datetime, timezone
 from typing import Any
@@ -310,7 +314,7 @@ async def intl_landing(request: Request, locale: str):
             "hreflangs": _hreflang_links(base, "/", include_ru_home=True),
             "subpath": "/",
             "org_ld": _organization_ld(base),
-            "page_ld": json.dumps(app_ld, ensure_ascii=False),
+            "page_ld": _safe_json_ld(app_ld),
             "top_pairs": top_pairs,
             "guides": guides,
             "featured_crypto": list(CRYPTO_CATALOG.values())[:12],
@@ -473,9 +477,9 @@ async def intl_asset_page(request: Request, locale: str, market: str, slug: str)
             "hreflangs": _hreflang_links(base, subpath),
             "subpath": subpath,
             "org_ld": _organization_ld(base),
-            "breadcrumbs_ld": json.dumps(breadcrumbs_ld, ensure_ascii=False),
-            "article_ld": json.dumps(article_ld, ensure_ascii=False),
-            "faq_ld": json.dumps(faq_ld, ensure_ascii=False),
+            "breadcrumbs_ld": _safe_json_ld(breadcrumbs_ld),
+            "article_ld": _safe_json_ld(article_ld),
+            "faq_ld": _safe_json_ld(faq_ld),
             "asset": asset,
             "h1": h1,
             "meta_desc": meta_desc,
@@ -580,9 +584,9 @@ async def intl_pair_page(request: Request, locale: str, pair_slug: str):
             "hreflangs": _hreflang_links(base, subpath),
             "subpath": subpath,
             "org_ld": _organization_ld(base),
-            "breadcrumbs_ld": json.dumps(breadcrumbs_ld, ensure_ascii=False),
-            "article_ld": json.dumps(article_ld, ensure_ascii=False),
-            "faq_ld": json.dumps(faq_ld, ensure_ascii=False),
+            "breadcrumbs_ld": _safe_json_ld(breadcrumbs_ld),
+            "article_ld": _safe_json_ld(article_ld),
+            "faq_ld": _safe_json_ld(faq_ld),
             "pair": pair,
             "h1": h1,
             "meta_desc": meta_desc,
@@ -692,9 +696,9 @@ async def intl_guide_detail(request: Request, locale: str, slug: str):
             "hreflangs": _hreflang_links(base, subpath),
             "subpath": subpath,
             "org_ld": _organization_ld(base),
-            "breadcrumbs_ld": json.dumps(breadcrumbs_ld, ensure_ascii=False),
-            "article_ld": json.dumps(article_ld, ensure_ascii=False),
-            "faq_ld": json.dumps(faq_ld, ensure_ascii=False) if faq_ld else None,
+            "breadcrumbs_ld": _safe_json_ld(breadcrumbs_ld),
+            "article_ld": _safe_json_ld(article_ld),
+            "faq_ld": _safe_json_ld(faq_ld) if faq_ld else None,
             "guide": guide,
             "related_links": related_links,
             "other_guides": [g for g in list_intl_guides(loc) if g["slug"] != slug],
@@ -806,9 +810,9 @@ async def _render_pseo_page(request: Request, locale: str, subpath: str) -> HTML
             "subpath": clean_sub,
             "robots_meta": robots_meta,
             "org_ld": _organization_ld(base),
-            "breadcrumbs_ld": json.dumps(breadcrumbs_ld, ensure_ascii=False),
-            "article_ld": json.dumps(article_ld, ensure_ascii=False),
-            "faq_ld": json.dumps(faq_ld, ensure_ascii=False),
+            "breadcrumbs_ld": _safe_json_ld(breadcrumbs_ld),
+            "article_ld": _safe_json_ld(article_ld),
+            "faq_ld": _safe_json_ld(faq_ld),
             "page": page,
             "content": content,
             "live": live,
@@ -975,9 +979,9 @@ async def intl_bofu_blog_detail(request: Request, locale: str, slug: str):
             "hreflangs": _pseo_hreflang_links(base, subpath),
             "subpath": subpath,
             "org_ld": _organization_ld(base),
-            "breadcrumbs_ld": json.dumps(breadcrumbs_ld, ensure_ascii=False),
-            "article_ld": json.dumps(article_ld, ensure_ascii=False),
-            "faq_ld": json.dumps(faq_ld, ensure_ascii=False),
+            "breadcrumbs_ld": _safe_json_ld(breadcrumbs_ld),
+            "article_ld": _safe_json_ld(article_ld),
+            "faq_ld": _safe_json_ld(faq_ld),
             "row": row,
             "article": article,
             "other_articles": other_articles,

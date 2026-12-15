@@ -545,6 +545,32 @@ def _paypal_completed_capture(payload: dict) -> dict | None:
     return None
 
 
+async def _ensure_first_month_promo_eligible(user_id: str, plan: str) -> None:
+    if plan != "month30":
+        return
+    async with get_connection() as conn:
+        cursor = await conn.execute(
+            """
+            SELECT 1 FROM payment_orders
+            WHERE user_id = ? AND status = 'paid'
+            LIMIT 1
+            """,
+            (user_id,),
+        )
+        paid_order = await cursor.fetchone()
+        if paid_order is None:
+            cursor = await conn.execute(
+                "SELECT 1 FROM user_subscriptions WHERE user_id = ? LIMIT 1",
+                (user_id,),
+            )
+            paid_order = await cursor.fetchone()
+    if paid_order is not None:
+        raise HTTPException(
+            status_code=400,
+            detail="First-month discount is only available for new subscribers",
+        )
+
+
 @router.get("/api/payments/payanyway/checkout")
 async def payanyway_checkout(request: Request, plan: str):
     settings = get_settings()
@@ -559,6 +585,7 @@ async def payanyway_checkout(request: Request, plan: str):
             url=f"/app?checkout={plan}&payment=login",
             status_code=303,
         )
+    await _ensure_first_month_promo_eligible(user.id, plan)
 
     account_id = settings.payanyway_account_id.strip()
     integrity_code = settings.payanyway_integrity_code
@@ -758,6 +785,7 @@ async def paypal_create_order(
         )
 
     plan = payload.plan.strip().lower()
+    await _ensure_first_month_promo_eligible(user.id, plan)
     plan_config = _paypal_plan(plan, currency=payload.currency)
     invoice_id = f"meanx-{profile.variant}-{uuid4().hex}"
     remote_order = await _paypal_create_remote_order(

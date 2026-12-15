@@ -6,7 +6,7 @@ import math
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 
-from app.auth import AuthUser
+from app.auth import AuthUser, auth_is_configured
 from app.config import get_settings
 from app.db.database import get_connection
 
@@ -66,8 +66,7 @@ def is_admin_user(user: AuthUser | None) -> bool:
 
 
 async def get_access_state(user: AuthUser | None) -> AccessState:
-    settings = get_settings()
-    if not settings.resend_api_key:
+    if not auth_is_configured():
         return AccessState(status="unrestricted", has_access=True)
     if user is None:
         return AccessState(status="unauthenticated", has_access=False)

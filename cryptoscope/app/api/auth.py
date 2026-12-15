@@ -133,12 +133,15 @@ def _utc_sql(value: datetime) -> str:
 def _request_ip(request: Request) -> str:
     forwarded = request.headers.get("x-forwarded-for", "")
     if forwarded:
-        return forwarded.split(",", 1)[0].strip()[:128]
+        # Use the rightmost IP appended by our trusted reverse proxy (Caddy)
+        return forwarded.rsplit(",", 1)[-1].strip()[:128]
     return (request.client.host if request.client else "unknown")[:128]
 
 
 def _safe_redirect_path(value: str | None) -> str:
     if not value or not value.startswith("/") or value.startswith("//"):
+        return "/"
+    if "\\" in value or any(ord(c) < 32 for c in value):
         return "/"
     parsed = urlsplit(value)
     if parsed.scheme or parsed.netloc:

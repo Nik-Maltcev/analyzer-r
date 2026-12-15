@@ -3,7 +3,10 @@ import time
 from datetime import UTC, datetime
 
 import httpx
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+
+from app.access import is_admin_user
+from app.auth import get_current_user
 
 import app.db.database as database
 from app.config import get_settings
@@ -41,7 +44,6 @@ async def health_check():
     status = {
         "status": "ok" if db_ok else "degraded",
         "version": "1.0.0",
-        "db_path": db_path,
         "db_exists": db_ok,
         "uptime_seconds": round(uptime, 1),
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -76,8 +78,8 @@ async def health_check():
                     ].items()
                     if market in ALL_MARKETS
                 }
-        except Exception as e:
-            status["db_error"] = str(e)
+        except Exception:
+            status["db_error"] = "database_unavailable"
     
     if not db_ok:
         status["status"] = "degraded"
@@ -292,7 +294,7 @@ async def readiness():
     except Exception as exc:
         raise HTTPException(
             status_code=503,
-            detail=f"Database readiness check failed: {exc}",
+            detail="Database readiness check failed",
         ) from exc
 
     if problems:
@@ -307,8 +309,12 @@ async def readiness():
 
 
 @router.post("/health/alert")
-async def send_telegram_alert(message: str = ""):
-    """Send alert to Telegram (if configured)."""
+async def send_telegram_alert(request: Request, message: str = ""):
+    """Send alert to Telegram (admin only)."""
+    user = await get_current_user(request)
+    if not is_admin_user(user):
+        raise HTTPException(status_code=403, detail="Admin access required")
+
     bot_token = settings.telegram_bot_token
     chat_id = settings.telegram_chat_id
     
@@ -323,13 +329,12 @@ async def send_telegram_alert(message: str = ""):
         async with httpx.AsyncClient(timeout=10) as client:
             resp = await client.post(url, json={
                 "chat_id": chat_id,
-                "text": f"[MEANX] {message}",
-                "parse_mode": "HTML",
+                "text": f"[MEANX] {message[:1000]}",
             })
             resp.raise_for_status()
-        return {"status": "sent", "message": message}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Telegram send failed: {e}")
+        return {"status": "sent"}
+    except Exception:
+        raise HTTPException(status_code=500, detail="Telegram alert delivery failed")
 
 
 @router.get("/health/metrics")

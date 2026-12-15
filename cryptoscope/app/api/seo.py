@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import json
+
+
+def _safe_json_ld(data) -> str:
+    return _safe_json_ld(data).replace("<", "\\u003c")
 from datetime import datetime, timezone
 from xml.sax.saxutils import escape as xml_escape
 
@@ -71,7 +75,7 @@ def _organization_ld(base: str) -> str:
             "https://t.me/meanx_trade",
         ],
     }
-    return json.dumps(data, ensure_ascii=False)
+    return _safe_json_ld(data)
 
 
 @router.get("/robots.txt", response_class=PlainTextResponse)
@@ -336,9 +340,9 @@ async def blog_detail(request: Request, slug: str):
             "canonical_url": canonical,
             "base_url": base,
             "org_ld": _organization_ld(base),
-            "breadcrumbs_ld": json.dumps(breadcrumbs_ld, ensure_ascii=False),
-            "article_ld": json.dumps(article_ld, ensure_ascii=False),
-            "faq_ld": json.dumps(faq_ld, ensure_ascii=False) if faq_ld else None,
+            "breadcrumbs_ld": _safe_json_ld(breadcrumbs_ld),
+            "article_ld": _safe_json_ld(article_ld),
+            "faq_ld": _safe_json_ld(faq_ld) if faq_ld else None,
         },
     )
 
@@ -506,9 +510,9 @@ async def seo_detail_page(request: Request, category: str, slug: str):
             "base_url": base,
             "date_modified": date_modified,
             "org_ld": _organization_ld(base),
-            "breadcrumbs_ld": json.dumps(breadcrumbs_ld, ensure_ascii=False),
-            "article_ld": json.dumps(article_ld, ensure_ascii=False),
-            "faq_ld": json.dumps(faq_ld, ensure_ascii=False) if faq_ld else None,
+            "breadcrumbs_ld": _safe_json_ld(breadcrumbs_ld),
+            "article_ld": _safe_json_ld(article_ld),
+            "faq_ld": _safe_json_ld(faq_ld) if faq_ld else None,
         },
     )
 
