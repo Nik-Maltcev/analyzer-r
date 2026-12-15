@@ -102,14 +102,14 @@
 </section>
 
 <section class="seo-metrics-grid">
-    <div class="seo-metric-card">
-        <div class="seo-metric-value" style="font-size:18px;">{{ page.sector }}</div>
+    <a class="seo-metric-card" href="#related-pages" style="text-decoration:none;color:inherit;display:block;cursor:pointer;">
+        <div class="seo-metric-value" style="font-size:18px;">{{ page.sector }} →</div>
         <div class="seo-metric-label">{{ content.copy.sector_label }}</div>
-    </div>
-    <div class="seo-metric-card">
-        <div class="seo-metric-value" style="font-size:18px;">{{ page.mode }}</div>
+    </a>
+    <a class="seo-metric-card" href="{{ '#meanx-calc' if calc_spec else ('#meanx-asset-sim' if not screener_rows else '#screener-table') }}" style="text-decoration:none;color:inherit;display:block;cursor:pointer;">
+        <div class="seo-metric-value" style="font-size:18px;">{{ page.mode }} ↓</div>
         <div class="seo-metric-label">{{ content.copy.mode_label }}</div>
-    </div>
+    </a>
     <div class="seo-metric-card">
         <div class="seo-metric-value pos" style="font-size:18px;">{{ date_modified }}</div>
         <div class="seo-metric-label">{{ content.copy.priority_label }} ({{ content.copy.refresh_val }})</div>
@@ -241,7 +241,7 @@
 {% endif %}
 
 {% if screener_rows and (screener_rows.visible or screener_rows.locked) %}
-<section class="seo-section">
+<section class="seo-section" id="screener-table">
     <h2>{{ page.h1_title }}</h2>
     <p style="color:var(--seo-muted); font-size:14px; margin-top:0;">{{ ui.pairs_table_note }}</p>
     <div class="seo-table-wrap">
@@ -386,7 +386,7 @@
 </section>
 
 {% if related_pages %}
-<section class="seo-section">
+<section class="seo-section" id="related-pages">
     <h2>{{ ui.related_title }}</h2>
     <div class="seo-cards-grid">
         {% for r in related_pages %}

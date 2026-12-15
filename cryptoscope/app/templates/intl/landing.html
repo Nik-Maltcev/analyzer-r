@@ -20,6 +20,21 @@
         <a class="seo-page-btn" href="/{{ intl_locale }}/guides">{{ ui.nav_guides }}</a>
     </div>
     <p style="color:var(--seo-muted); font-size:13px; margin:14px 0 0;">{{ ui.cta_note }}</p>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:18px; padding-top:16px; border-top:1px solid var(--seo-border);">
+        <span style="font-size:12px; color:var(--seo-muted); font-weight:600; margin-right:4px;">Popular:</span>
+        {% for sym, mkt in (('BTC', 'crypto'), ('ETH', 'crypto'), ('SOL', 'crypto'), ('AAPL', 'stocks'), ('NVDA', 'stocks'), ('TSLA', 'stocks')) %}
+        <a href="/{{ intl_locale }}/{{ mkt if intl_locale in ('en','de','fr','es') else ('lab/' ~ mkt) }}/{{ sym|lower }}"
+           style="padding:5px 11px; border-radius:999px; font-size:12px; font-weight:600; font-family:'JetBrains Mono',monospace; background:rgba(255,255,255,0.04); border:1px solid var(--seo-border); color:var(--seo-text); text-decoration:none;">
+            {{ sym }} →
+        </a>
+        {% endfor %}
+        {% if intl_locale in ('en', 'de', 'fr', 'es') %}
+        <a href="/{{ intl_locale }}/calculators/position-size-stocks"
+           style="padding:5px 11px; border-radius:999px; font-size:12px; font-weight:600; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); color:var(--seo-accent); text-decoration:none;">
+            Position Size Calc →
+        </a>
+        {% endif %}
+    </div>
 </section>
 
 <section class="seo-metrics-grid">
