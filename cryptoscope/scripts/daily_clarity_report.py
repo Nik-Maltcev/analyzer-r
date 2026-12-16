@@ -6,8 +6,10 @@ import html
 import json
 import os
 import sqlite3
+import time
 import urllib.parse
 import urllib.request
+from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -29,8 +31,17 @@ def _load_env_file(path: Path) -> None:
             os.environ[key] = val
 
 
-def _fetch_clarity(token: str, dimension1: str, num_of_days: int = 1) -> list[dict]:
-    qs = urllib.parse.urlencode({"numOfDays": str(num_of_days), "dimension1": dimension1})
+def _fetch_clarity(
+    token: str,
+    dimensions: list[str],
+    num_of_days: int = 1,
+    timeout: int = 150,
+    retries: int = 2,
+) -> list[dict]:
+    params: dict[str, str] = {"numOfDays": str(num_of_days)}
+    for idx, dim in enumerate(dimensions[:3], start=1):
+        params[f"dimension{idx}"] = dim
+    qs = urllib.parse.urlencode(params)
     req = urllib.request.Request(
         f"{CLARITY_API_URL}?{qs}",
         headers={
@@ -40,9 +51,17 @@ def _fetch_clarity(token: str, dimension1: str, num_of_days: int = 1) -> list[di
         },
         method="GET",
     )
-    with urllib.request.urlopen(req, timeout=25) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-        return data if isinstance(data, list) else []
+    last_exc: Exception | None = None
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                return data if isinstance(data, list) else []
+        except Exception as exc:
+            last_exc = exc
+            if attempt + 1 < retries:
+                time.sleep(5)
+    raise last_exc or RuntimeError("Clarity request failed")
 
 
 def _extract_metric(payload: list[dict], metric_name: str) -> list[dict]:
@@ -61,37 +80,42 @@ def _to_int(val) -> int:
         return 0
 
 
-def _summarize_traffic(payload: list[dict], dim_key: str) -> tuple[dict, list[tuple[str, int, int]]]:
-    rows = _extract_metric(payload, "Traffic")
-    total_sessions = 0
-    total_users = 0
-    bot_sessions = 0
-    breakdown: list[tuple[str, int, int]] = []
+def _aggregate_dim(rows: list[dict], key: str, fallback: str = "Direct / Unknown") -> list[tuple[str, int, int]]:
+    agg_sessions: dict[str, int] = defaultdict(int)
+    agg_users: dict[str, int] = defaultdict(int)
     for row in rows:
-        label = str(row.get(dim_key) or row.get("ReferrerUrl") or row.get("Country") or row.get("Device") or "Direct / Unknown").strip()
-        if not label or label.lower() == "null":
-            label = "Direct / Unknown"
+        raw = row.get(key)
+        label = str(raw).strip() if raw not in (None, "", "null", "None") else fallback
         sessions = _to_int(row.get("totalSessionCount"))
-        bots = _to_int(row.get("totalBotSessionCount"))
         users = _to_int(row.get("distinctUserCount"))
-        total_sessions += sessions
-        bot_sessions += bots
-        total_users += users
-        breakdown.append((label, sessions, users))
-    breakdown.sort(key=lambda x: (-x[1], -x[2], x[0]))
+        if sessions == 0 and users == 0:
+            continue
+        agg_sessions[label] += sessions
+        agg_users[label] += users
+    out = [(lbl, agg_sessions[lbl], agg_users[lbl]) for lbl in agg_sessions]
+    out.sort(key=lambda x: (-x[1], -x[2], x[0]))
+    return out
 
-    # Dead / Rage clicks if present
+
+def _summarize_main_payload(payload: list[dict]) -> tuple[dict, list[tuple[str, int, int]], list[tuple[str, int, int]], list[tuple[str, int, int]]]:
+    rows = _extract_metric(payload, "Traffic")
+    total_sessions = sum(_to_int(r.get("totalSessionCount")) for r in rows)
+    bot_sessions = sum(_to_int(r.get("totalBotSessionCount")) for r in rows)
+    distinct_users = sum(_to_int(r.get("distinctUserCount")) for r in rows)
     dead_clicks = sum(_to_int(r.get("subTotal")) for r in _extract_metric(payload, "DeadClickCount"))
     rage_clicks = sum(_to_int(r.get("subTotal")) for r in _extract_metric(payload, "RageClickCount"))
 
     summary = {
         "total_sessions": total_sessions,
         "bot_sessions": bot_sessions,
-        "distinct_users": total_users,
+        "distinct_users": distinct_users,
         "dead_clicks": dead_clicks,
         "rage_clicks": rage_clicks,
     }
-    return summary, breakdown
+    sources = _aggregate_dim(rows, "Source", fallback="Direct / Unknown")
+    countries = _aggregate_dim(rows, "Country", fallback="Unknown")
+    devices = _aggregate_dim(rows, "Device", fallback="Unknown")
+    return summary, sources, countries, devices
 
 
 def _query_db_users(db_path: str) -> dict:
@@ -121,7 +145,7 @@ def _query_db_users(db_path: str) -> dict:
         ).fetchone()[0]
         try:
             out["paid_subs"] = cur.execute(
-                "SELECT COUNT(*) FROM user_subscriptions WHERE status = 'active' AND ends_at > datetime('now')"
+                "SELECT COUNT(*) FROM user_subscriptions WHERE status = 'active' AND access_until > datetime('now')"
             ).fetchone()[0]
         except Exception:
             out["paid_subs"] = cur.execute("SELECT COUNT(*) FROM user_subscriptions").fetchone()[0]
@@ -136,10 +160,13 @@ def _query_db_users(db_path: str) -> dict:
 
 def _render_table(title: str, rows: list[tuple[str, int, int]], limit: int = 12) -> str:
     if not rows:
-        return f"<h3 style='margin:20px 0 8px;font-size:15px;color:#0f172a'>{html.escape(title)}</h3><p style='color:#64748b;font-size:13px'>Нет данных за последние 24ч.</p>"
+        return (
+            f"<h3 style='margin:20px 0 8px;font-size:15px;color:#0f172a'>{html.escape(title)}</h3>"
+            "<p style='color:#64748b;font-size:13px'>Нет данных за последние 24ч.</p>"
+        )
     trs = []
     for label, sessions, users in rows[:limit]:
-        short = label if len(label) <= 70 else label[:67] + "..."
+        short = label if len(label) <= 72 else label[:69] + "..."
         trs.append(
             "<tr>"
             f"<td style='padding:6px 10px;border-bottom:1px solid #e2e8f0;font-size:13px'>{html.escape(short)}</td>"
@@ -178,19 +205,21 @@ def build_and_send_report() -> None:
     users = _query_db_users(db_path)
 
     clarity_error = None
-    ref_summary = {"total_sessions": 0, "bot_sessions": 0, "distinct_users": 0, "dead_clicks": 0, "rage_clicks": 0}
-    ref_rows: list[tuple[str, int, int]] = []
+    summary = {"total_sessions": 0, "bot_sessions": 0, "distinct_users": 0, "dead_clicks": 0, "rage_clicks": 0}
+    source_rows: list[tuple[str, int, int]] = []
     country_rows: list[tuple[str, int, int]] = []
     device_rows: list[tuple[str, int, int]] = []
+    url_rows: list[tuple[str, int, int]] = []
 
     if clarity_token:
         try:
-            ref_payload = _fetch_clarity(clarity_token, "ReferrerUrl", num_of_days=1)
-            ref_summary, ref_rows = _summarize_traffic(ref_payload, "ReferrerUrl")
-            country_payload = _fetch_clarity(clarity_token, "Country", num_of_days=1)
-            _, country_rows = _summarize_traffic(country_payload, "Country")
-            device_payload = _fetch_clarity(clarity_token, "Device", num_of_days=1)
-            _, device_rows = _summarize_traffic(device_payload, "Device")
+            main_payload = _fetch_clarity(clarity_token, ["Source", "Country", "Device"], num_of_days=1)
+            summary, source_rows, country_rows, device_rows = _summarize_main_payload(main_payload)
+            try:
+                url_payload = _fetch_clarity(clarity_token, ["URL"], num_of_days=1, retries=1)
+                url_rows = _aggregate_dim(_extract_metric(url_payload, "Traffic"), "URL", fallback="/")
+            except Exception:
+                pass
         except Exception as exc:
             clarity_error = str(exc)
     else:
@@ -222,8 +251,8 @@ def build_and_send_report() -> None:
           <tr>
             <td style="background:#f1f5f9;padding:12px;border-radius:8px;text-align:center">
               <div style="font-size:11px;color:#64748b">Визиты (Clarity 24ч)</div>
-              <div style="font-size:22px;font-weight:700;color:#0f172a">{ref_summary['total_sessions']}</div>
-              <div style="font-size:11px;color:#64748b">уник.: {ref_summary['distinct_users']} · боты: {ref_summary['bot_sessions']}</div>
+              <div style="font-size:22px;font-weight:700;color:#0f172a">{summary['total_sessions']}</div>
+              <div style="font-size:11px;color:#64748b">уник.: {summary['distinct_users']} · боты: {summary['bot_sessions']}</div>
             </td>
             <td style="background:#ecfdf5;padding:12px;border-radius:8px;text-align:center">
               <div style="font-size:11px;color:#047857">Новые реги (24ч)</div>
@@ -232,7 +261,7 @@ def build_and_send_report() -> None:
             </td>
             <td style="background:#f1f5f9;padding:12px;border-radius:8px;text-align:center">
               <div style="font-size:11px;color:#64748b">UX-сигналы</div>
-              <div style="font-size:18px;font-weight:700;color:#0f172a">{ref_summary['dead_clicks']} / {ref_summary['rage_clicks']}</div>
+              <div style="font-size:18px;font-weight:700;color:#0f172a">{summary['dead_clicks']} / {summary['rage_clicks']}</div>
               <div style="font-size:11px;color:#64748b">Dead / Rage clicks</div>
             </td>
           </tr>
@@ -241,9 +270,10 @@ def build_and_send_report() -> None:
           Активных триалов: <b>{users['active_trials']}</b> · Платных подписок: <b>{users['paid_subs']}</b>
         </p>
         {recent_html}
-        {_render_table('Откуда пришли (Referrer, 24ч)', ref_rows, limit=12)}
+        {_render_table('Откуда пришли (Source, 24ч)', source_rows, limit=12)}
         {_render_table('Страны (24ч)', country_rows, limit=10)}
         {_render_table('Устройства (24ч)', device_rows, limit=5)}
+        {_render_table('Топ страниц (URL, 24ч)', url_rows, limit=10) if url_rows else ''}
         <p style="margin:24px 0 0;font-size:12px;color:#94a3b8">
           Открыть <a href="https://clarity.microsoft.com/projects/view/zrjljzxsql/dashboard" style="color:#2563eb">Microsoft Clarity Dashboard</a>
         </p>
@@ -252,7 +282,7 @@ def build_and_send_report() -> None:
     """
 
     subject = (
-        f"MEANX {today}: {ref_summary['total_sessions']} визитов, "
+        f"MEANX {today}: {summary['total_sessions']} визитов, "
         f"+{users['new_24h']} новых юзеров (всего {users['total_users']})"
     )
 

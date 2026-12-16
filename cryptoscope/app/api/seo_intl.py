@@ -6,7 +6,7 @@ import json
 
 
 def _safe_json_ld(data) -> str:
-    return _safe_json_ld(data).replace("<", "\\u003c")
+    return json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
 import time
 from datetime import datetime, timezone
 from typing import Any

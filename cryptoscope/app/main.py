@@ -372,6 +372,48 @@ async def app_page(
     return response
 
 
+@app.get("/privacy", response_class=HTMLResponse)
+async def privacy_policy_page(request: Request):
+    html_content = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — MEANX</title>
+  <style>
+    body{margin:0;background:#0a0f14;color:#e5e7eb;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.65}
+    .wrap{max-width:760px;margin:0 auto;padding:48px 20px}
+    h1{font-size:28px;color:#fff;margin:0 0 8px}
+    h2{font-size:18px;color:#34d399;margin:28px 0 8px}
+    p,li{color:#cbd5e1;font-size:15px}
+    a{color:#34d399;text-decoration:none}
+    .meta{color:#64748b;font-size:13px;margin-bottom:28px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p><a href="/">← Back to MEANX</a></p>
+    <h1>Privacy Policy</h1>
+    <div class="meta">Last updated: December 2026 · meanx.pro</div>
+    <p>MEANX provides quantitative market analytics, cointegration screeners, and statistical tools. We collect only the minimum data needed to operate your account and improve the product.</p>
+    <h2>1. Information We Collect</h2>
+    <ul>
+      <li><strong>Account email:</strong> collected when you sign in via Magic Link or Google OAuth to identify your account, manage your 3-day free trial, and save your watchlist.</li>
+      <li><strong>Payment status:</strong> payments are processed by PayPal or PayAnyWay. MEANX never stores your credit card details.</li>
+      <li><strong>Product analytics:</strong> we use Microsoft Clarity to understand aggregated UX behavior (clicks, scroll depth, navigation) with automatic masking of sensitive inputs.</li>
+    </ul>
+    <h2>2. How We Use Your Information</h2>
+    <p>We use your email solely for authentication, subscription access management, and essential service notices. We do not sell or share your personal data with third-party advertisers.</p>
+    <h2>3. Data Retention &amp; Deletion</h2>
+    <p>You may request export or deletion of your account data at any time by contacting <a href="mailto:auth@meanx.pro">auth@meanx.pro</a>.</p>
+    <h2>4. Disclaimer</h2>
+    <p>All metrics, Z-scores, cointegration tests, and backtests on MEANX are for statistical and educational research only and do not constitute financial or investment advice.</p>
+  </div>
+</body>
+</html>"""
+    return HTMLResponse(content=html_content)
+
+
 # Register wildcard /{locale} international SEO router LAST so /app, /, /news, /blog match first.
 app.include_router(seo_intl_router)
 
