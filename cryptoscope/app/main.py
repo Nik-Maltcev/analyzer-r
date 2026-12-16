@@ -372,6 +372,53 @@ async def app_page(
     return response
 
 
+@app.get("/ru/privacy", response_class=HTMLResponse)
+async def privacy_policy_ru_page(request: Request):
+    html_content = """<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Политика конфиденциальности — MEANX</title>
+  <style>
+    body{margin:0;background:#0a0f14;color:#e5e7eb;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.65}
+    .wrap{max-width:760px;margin:0 auto;padding:48px 20px}
+    h1{font-size:28px;color:#fff;margin:0 0 8px}
+    h2{font-size:18px;color:#34d399;margin:28px 0 8px}
+    p,li{color:#cbd5e1;font-size:15px}
+    a{color:#34d399;text-decoration:none}
+    .meta{color:#64748b;font-size:13px;margin-bottom:28px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p><a href="/">← На главную MEANX</a></p>
+    <h1>Политика конфиденциальности</h1>
+    <div class="meta">Обновлено: декабрь 2026 · meanx.pro</div>
+    <p>MEANX предоставляет сервис количественной рыночной аналитики, скринеры коинтеграции и статистические расчёты. Мы собираем только минимальный объём данных, необходимый для работы аккаунта и улучшения интерфейса.</p>
+    <h2>1. Какие данные мы собираем</h2>
+    <ul>
+      <li><strong>Email аккаунта:</strong> передаётся при входе через Magic Link или Google OAuth для идентификации пользователя, предоставления 3-дневного пробного периода и сохранения избранных пар.</li>
+      <li><strong>Статус оплаты:</strong> платежи обрабатываются платёжными провайдерами PayAnyWay и PayPal. MEANX не получает и не хранит данные банковских карт.</li>
+      <li><strong>Аналитика интерфейса:</strong> мы используем Microsoft Clarity для анализа удобства интерфейса (клики, глубина прокрутки, навигация) с автоматическим маскированием чувствительных полей.</li>
+    </ul>
+    <h2>2. Как используются данные</h2>
+    <p>Email используется исключительно для входа в сервис, управления доступом по подписке и важных технических уведомлений. Мы не продаём и не передаём персональные данные рекламным сетям.</p>
+    <h2>3. Хранение и удаление данных</h2>
+    <p>Вы можете в любой момент запросить экспорт или удаление данных вашего аккаунта, написав на <a href="mailto:auth@meanx.pro">auth@meanx.pro</a>.</p>
+    <h2>4. Отказ от ответственности</h2>
+    <p>Все метрики, Z-score, тесты коинтеграции и бэктесты в MEANX носят исключительно статистический и информационно-исследовательский характер и не являются индивидуальной инвестиционной рекомендацией (ИИР).</p>
+  </div>
+</body>
+</html>"""
+    return HTMLResponse(content=html_content)
+
+
+@app.get("/en/privacy", response_class=HTMLResponse)
+@app.get("/de/privacy", response_class=HTMLResponse)
+@app.get("/fr/privacy", response_class=HTMLResponse)
+@app.get("/es/privacy", response_class=HTMLResponse)
+@app.get("/pt-br/privacy", response_class=HTMLResponse)
 @app.get("/privacy", response_class=HTMLResponse)
 async def privacy_policy_page(request: Request):
     html_content = """<!DOCTYPE html>
