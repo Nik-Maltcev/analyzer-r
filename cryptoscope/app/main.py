@@ -372,6 +372,7 @@ async def app_page(
     return response
 
 
+@app.get("/ru/privacy-policy", response_class=HTMLResponse)
 @app.get("/ru/privacy", response_class=HTMLResponse)
 async def privacy_policy_ru_page(request: Request):
     html_content = """<!DOCTYPE html>
@@ -415,10 +416,13 @@ async def privacy_policy_ru_page(request: Request):
 
 
 @app.get("/en/privacy", response_class=HTMLResponse)
+@app.get("/en/privacy-policy", response_class=HTMLResponse)
 @app.get("/de/privacy", response_class=HTMLResponse)
 @app.get("/fr/privacy", response_class=HTMLResponse)
 @app.get("/es/privacy", response_class=HTMLResponse)
 @app.get("/pt-br/privacy", response_class=HTMLResponse)
+@app.get("/privacy-policy", response_class=HTMLResponse)
+@app.get("/terms", response_class=HTMLResponse)
 @app.get("/privacy", response_class=HTMLResponse)
 async def privacy_policy_page(request: Request):
     html_content = """<!DOCTYPE html>

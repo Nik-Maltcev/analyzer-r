@@ -302,7 +302,12 @@
 </p>
 <div class="cards-grid">
     {% for s in watchlist %}
-    <div class="signal-card signal-wait watchlist-card">
+    <div class="signal-card signal-wait watchlist-card"
+         role="button" tabindex="0" style="cursor:pointer;"
+         data-ticker-a="{{ s.ticker_a }}" data-ticker-b="{{ s.ticker_b }}"
+         data-market="{{ market }}" data-z-now="{{ s.z_now|default('') }}"
+         onclick="toggleWatchlistChart(this)"
+         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWatchlistChart(this);}">
         <div class="signal-card-header">
             <div class="ticker-pair">
                 <span class="ticker-logo" data-ticker="{{ s.ticker_a }}"></span>
@@ -324,6 +329,9 @@
                 <strong>{% if s.halflife %}{{ s.halflife }} дн.{% else %}—{% endif %}</strong>
             </div>
         </div>
+        <div class="watchlist-chart-box hidden" style="margin:10px 0 6px; padding:8px; border-radius:6px; background:rgba(255,255,255,0.03); border:1px solid var(--border);">
+            <canvas class="watchlist-sparkline" width="280" height="54" style="width:100%;height:54px;display:block;"></canvas>
+        </div>
         <div class="pair-risk-note">
             <strong>Почему не сигнал</strong>
             <span>{% if s.risk_reason %}{{ s.risk_reason }}{% else %}Отклонение формируется, но порог сигнала (|Z| ≥ 2) пока не достигнут.{% endif %}</span>
@@ -331,6 +339,47 @@
     </div>
     {% endfor %}
 </div>
+<script>
+window.toggleWatchlistChart = function(card) {
+    const box = card.querySelector('.watchlist-chart-box');
+    if (!box) return;
+    const willOpen = box.classList.contains('hidden');
+    box.classList.toggle('hidden', !willOpen);
+    if (!willOpen || box.dataset.loaded === '1') return;
+    box.dataset.loaded = '1';
+    const canvas = box.querySelector('canvas');
+    const a = card.dataset.tickerA, b = card.dataset.tickerB, m = card.dataset.market || 'crypto';
+    fetch('/api/charts/sparklines', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ market: m, pairs: [{ ticker_a: a, ticker_b: b }] })
+    })
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(data => {
+        const item = (data.items || [])[0];
+        const pts = (item && item.z_scores) || [];
+        if (!canvas || pts.length < 2) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        const min = Math.min(-2.5, ...pts), max = Math.max(2.5, ...pts);
+        const y = v => h - 6 - ((v - min) / (max - min || 1)) * (h - 12);
+        ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(0, y(0)); ctx.lineTo(w, y(0)); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        pts.forEach((v, i) => {
+            const x = (i / (pts.length - 1)) * w;
+            if (i === 0) ctx.moveTo(x, y(v)); else ctx.lineTo(x, y(v));
+        });
+        ctx.stroke();
+    })
+    .catch(() => {});
+};
+</script>
 {% endif %}
 {% endif %}
 
