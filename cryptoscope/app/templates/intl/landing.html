@@ -28,6 +28,14 @@
             {{ sym }} →
         </a>
         {% endfor %}
+        {% if intl_locale == 'pt-br' %}
+        {% for sym in ('PETR4', 'VALE3', 'ITUB4', 'BBDC4') %}
+        <a href="/app?lang=pt-BR&market=br"
+           style="padding:5px 11px; border-radius:999px; font-size:12px; font-weight:600; font-family:'JetBrains Mono',monospace; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); color:var(--seo-accent); text-decoration:none;">
+            B3 {{ sym }} →
+        </a>
+        {% endfor %}
+        {% endif %}
         {% if intl_locale in ('en', 'de', 'fr', 'es') %}
         <a href="/{{ intl_locale }}/calculators/position-size-stocks"
            style="padding:5px 11px; border-radius:999px; font-size:12px; font-weight:600; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); color:var(--seo-accent); text-decoration:none;">

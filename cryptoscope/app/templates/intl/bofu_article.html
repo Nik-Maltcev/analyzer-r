@@ -34,6 +34,17 @@
         </div>
     </section>
 
+    <section class="seo-section" style="padding:18px 20px; border-left:3px solid var(--seo-accent); background:rgba(16,185,129,0.05); border-radius:0 10px 10px 0;">
+        <h2 style="margin-top:0; font-size:17px;">
+            {% if intl_locale == 'de' %}Wichtigste Erkenntnisse (2026){% elif intl_locale == 'fr' %}Points clés (2026){% elif intl_locale == 'es' %}Puntos clave (2026){% else %}Key Takeaways (2026){% endif %}
+        </h2>
+        <ul style="margin:8px 0 0; padding-left:18px; line-height:1.65; color:var(--seo-text);">
+            <li><strong>Engle-Granger Cointegration &amp; Z-Score:</strong> <code>p &lt;= 0.05</code> (equities) / <code>p &lt;= 0.01</code> (crypto), 120-day rolling OLS hedge ratio, Ornstein-Uhlenbeck half-life, and 70/30 out-of-sample walk-forward backtests.</li>
+            <li><strong>No-Code Multi-Market Coverage:</strong> US Stocks &amp; ETFs (NYSE/NASDAQ), 80+ Cryptocurrencies, and Brazil B3 Long &amp; Short equities (PETR4, VALE3, ITUB4) in one browser terminal.</li>
+            <li><strong>Access:</strong> 15 free quantitative calculators + 3-day full terminal trial (no credit card, 1-click Google Sign-In; $9.90/mo afterwards).</li>
+        </ul>
+    </section>
+
     <section class="seo-section" id="comparison">
         <h2>{{ article.ui.table_h2 }}</h2>
         <div class="seo-table-wrap">

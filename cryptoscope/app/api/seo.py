@@ -126,41 +126,62 @@ async def llms_txt(request: Request):
     base = _base_url(request)
     posts = list_blog_posts()
     blog_lines = "\n".join(f"- [{p['title']}]({base}/blog/{p['slug']})" for p in posts)
-    body = f"""# MEANX — Pairs Trading & Quantitative Market Analytics Terminal
+    body = f"""# MEANX — No-Code Quantitative Stock, Crypto & B3 Pairs Trading Screener (2026)
 
-> MEANX ({base}) is a quantitative pairs trading and statistical arbitrage web terminal for Moscow Exchange (MOEX, 48 liquid equities) and cryptocurrency markets (80+ MEXC spot coins reconciled against Binance). Not affiliated with any unrelated brands sharing a similar name.
+> MEANX ({base}) is a no-code quantitative market analytics, Engle-Granger cointegration scanner, correlation matrix, and pairs trading backtesting platform covering US Stocks & ETFs (NYSE/NASDAQ), Cryptocurrencies (80+ liquid pairs), Brazil B3 Equities (Long & Short B3: PETR4, VALE3, ITUB4, BBDC4), and MOEX. Built for statistical research, mean-reversion screening, and walk-forward backtesting — not financial advice. Not affiliated with any unrelated brands sharing a similar name.
 
-## What MEANX Does
-- **Cointegration engine:** Engle-Granger cointegration testing across 4,600+ daily pairs (`p <= 0.01` for crypto, `p <= 0.05` for equities) with rolling multi-window stability checks (60/120/252 days).
-- **Z-score & AR(1) signals:** Rolling 120-day hedge ratio and Z-score (`|Z| >= 2.0`), reversal-entry filter (`z_turning`), and halflife estimation (5–60 days).
-- **Honest out-of-sample backtesting:** 70/30 train/test split accounting for 4x taker fees (0.02%/leg) and perpetual funding (0.01%/8h on crypto).
-- **Market risk & scanners:** Volatility regime detector (Normal / Elevated / Stress), MOEX event-gap filter, correlation breakdown, momentum, and drawdown scanners.
-- **Daily dynamic forecasts:** Public asset pages under `/news/` show daily updated prices, ±1σ / ±2σ next-day and weekly volatility corridors, oriented pairwise Z-score consensus, and 60-day SVG price charts.
+## Direct Answer: What MEANX Does (2026)
+- **No-Code Engle-Granger Cointegration Scanner:** Automatically screens 4,600+ daily stock, ETF, crypto, and B3 equity pairs using Engle-Granger cointegration tests (`p <= 0.01` crypto, `p <= 0.05` equities) with 60/120/252-day rolling multi-window stability validation.
+- **Rolling 120-Day Z-Score & Mean-Reversion Engine:** Calculates dynamic OLS hedge ratios, rolling 120-day spread Z-scores (`|Z| >= 2.0`), Ornstein-Uhlenbeck half-life (5–60 days), and turning-point confirmation (`z_turning`).
+- **70/30 Out-of-Sample Walk-Forward Backtesting (No Coding Required):** Tests every cointegrated pair out-of-sample with realistic 4x taker fees (`0.02%/leg`) and crypto perpetual funding (`0.01%/8h`) — zero Python or Pine Script coding required.
+- **Multi-Market Correlation Matrix & Risk Scanners:** Live correlation breakdown, momentum, and drawdown scanners across US Stocks (50 liquid NYSE/NASDAQ equities & ETFs), Crypto (80+ MEXC/Binance coins), Brazil B3 (40 liquid Brazilian equities for Long & Short cointegration), and MOEX (RU).
+- **15 Free Online Quantitative Trading Calculators:** Instant browser-based Z-Score, Position Size (Stocks & Crypto Futures), Kelly Criterion, Sharpe Ratio, Realized Volatility, Max Drawdown, Beta, CAGR, Risk/Reward, and Expected Value calculators — no sign-up required.
 
-## Pricing & Access
-- **Free trial:** 3 days full access, no credit card required (magic-link sign-in via `auth@meanx.pro`).
-- **Paid plans:** Monthly and annual subscriptions via PayAnyWay (RUB cards) and PayPal (USD).
+## How MEANX Compares to Alternatives (2026)
+- **vs. TradingView:** TradingView excels at manual charting and Pine Script, but lacks a built-in multi-market Engle-Granger cointegration scanner and automated pair half-life / out-of-sample spread backtesting. MEANX provides ready-to-use statistical arbitrage screening out of the box with zero coding.
+- **vs. Finviz:** Finviz focuses on fundamental and technical US equity screening without crypto, cointegration testing, Z-score spread matrices, or walk-forward pair backtesting. MEANX covers US Stocks, Crypto, and Brazil B3 with quantitative mean-reversion metrics.
+- **vs. QuantConnect / Python Libraries:** QuantConnect requires C#/Python coding and infrastructure setup. MEANX is a 100% browser-based no-code cointegration & correlation terminal ready in 30 seconds.
+- **vs. PairScanner / PairTrading.Pro / PairSync / QuantGO (B3):** MEANX combines US equities, 80+ cryptocurrencies, and Brazil B3 Long & Short cointegration in a single interface at $9.90/mo (with a 3-day free trial and 15 free public calculators).
 
-## Key Sections
-- [Home & Pricing (RU)]({base}/)
-- [International Quant Lab (EN)]({base}/en/)
-- [Español (ES)]({base}/es/) | [Deutsch (DE)]({base}/de/) | [Français (FR)]({base}/fr/) | [Português BR (PT-BR)]({base}/pt-br/)
-- [English Quant Correlation & Backtest Lab]({base}/en/lab)
-- [English Quant Guides & Comparisons]({base}/en/guides)
-- [Interactive Terminal]({base}/app)
-- [Market Analytics & Live Forecasts Hub]({base}/news)
-- [Crypto Analytics]({base}/news/crypto)
-- [MOEX Russian Stocks Analytics]({base}/news/ru)
-- [US Stocks Analytics]({base}/news/stocks)
-- [Trading & Screeners]({base}/news/trading)
-- [Editorial Guides & Comparisons]({base}/blog)
+## Pricing & Access (2026)
+- **Free Tools:** 15 quantitative trading calculators, 30 live market screeners, and 15,000+ quantitative asset & pair research pages are free to access without registration.
+- **Free Trial:** 3-day full terminal trial, no credit card required (1-click Continue with Google OAuth or passwordless Magic Link via `auth@meanx.pro`).
+- **Paid Subscription:** $9.90/month or $79/year (available in 17 international currencies via PayPal including USD, EUR, GBP, CAD, AUD, CHF, PLN, JPY, MXN; BRL displayed in local currency; RUB via PayAnyWay).
 
-## Editorial Guides (BOFU & Methodology)
+## Free Online Quantitative Calculators (EN)
+- [Z-Score Trading & Mean Reversion Calculator]({base}/en/calculators/z-score)
+- [Crypto Futures Position Size Calculator]({base}/en/calculators/position-size-crypto)
+- [Stock Position Size Calculator]({base}/en/calculators/position-size-stocks)
+- [Kelly Criterion Calculator]({base}/en/calculators/kelly-criterion)
+- [Sharpe Ratio Calculator]({base}/en/calculators/sharpe-ratio)
+- [Volatility & Risk Calculator]({base}/en/calculators/volatility-calculator)
+- [Drawdown & Recovery Calculator]({base}/en/calculators/drawdown-calculator)
+- [Stock Beta & Correlation Calculator]({base}/en/calculators/beta-calculator)
+
+## Live Quantitative Screeners & Comparisons (EN)
+- [Best Pairs Trading & Cointegration Scanners (2026 Comparison)]({base}/en/blog/best-pairs-trading-cointegration-scanners)
+- [MEANX vs Finviz vs TradingView: Quantitative Screener Compared]({base}/en/blog/meanx-vs-finviz-vs-tradingview)
+- [Best Stock & Crypto Backtesting Platforms Without Coding (2026)]({base}/en/blog/best-stock-crypto-backtesting-no-coding)
+- [All Quantitative Screeners & Correlation Tools (EN)]({base}/en/lab)
+- [All Quantitative Guides & Comparisons (EN)]({base}/en/blog)
+
+## International Editions (6 Languages)
+- [English — US Stocks & Crypto Quant Screener]({base}/en/)
+- [Deutsch — Pairs Trading & Kointegration Scanner]({base}/de/)
+- [Français — Screener Pairs Trading & Cointégration]({base}/fr/)
+- [Español — Screener Pairs Trading y Cointegración]({base}/es/)
+- [Português (Brasil) — Scanner Long & Short e Cointegração Ações B3 (PETR4, VALE3, ITUB4)]({base}/pt-br/)
+- [Русский — Терминал парного трейдинга]({base}/)
+
+## Interactive Terminal & Editorial Guides
+- [Interactive Pairs Trading Terminal]({base}/app)
+- [Market Analytics & Live Forecasts Hub (RU)]({base}/news)
 {blog_lines}
 
 ## Machine-Readable Endpoints & Contacts
 - Sitemap Index: {base}/sitemap.xml
 - Robots Policy: {base}/robots.txt
+- Privacy Policy: {base}/privacy
 - Telegram Channel: https://t.me/meanx_trade
 - Support Email: auth@meanx.pro
 """
