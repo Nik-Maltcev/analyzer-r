@@ -383,6 +383,16 @@ async def get_pseo_sitemap_urls(
     if not db_file.exists():
         return []
     loc = locale.lower()
+    if loc == "pt-br":
+        out: list[tuple[str, str, str]] = []
+        async with aiosqlite.connect(str(db_file)) as conn:
+            conn.row_factory = aiosqlite.Row
+            cur = await conn.execute(
+                "SELECT url_path FROM intl_pseo_pages WHERE locale = 'pt-br' ORDER BY id ASC"
+            )
+            for r in await cur.fetchall():
+                out.append((r["url_path"], "0.9", "daily"))
+        return out
     if loc not in PSEO_LOCALES:
         return []
     settings = get_settings()
@@ -722,6 +732,55 @@ CALC_UI: dict[str, dict[str, str]] = {
         "cta_title": "Automatízalo en 4 600+ pares diarios",
         "cta_desc": "MEANX calcula hedge ratios de 120 días, Z-scores y backtests out-of-sample netos de comisiones automáticamente.",
     },
+    "pt-br": {
+        "badge": "Calculadora Quantitativa Interativa",
+        "calc_btn": "Recalcular",
+        "reset_btn": "Restaurar padrões",
+        "account": "Capital da Conta (R$ / $)",
+        "risk_pct": "Risco por Operação (%)",
+        "entry": "Preço de Entrada",
+        "stop": "Preço de Stop-Loss",
+        "target": "Preço Alvo (Take-Profit)",
+        "leverage": "Alavancagem (x)",
+        "win_rate": "Taxa de Acerto Estimada (%)",
+        "qty1": "Posição Inicial (Qtd.)",
+        "price1": "Preço Inicial",
+        "qty2": "Nova Compra (Qtd.)",
+        "price2": "Preço da Nova Compra",
+        "spread": "Spread Atual",
+        "mean": "Média Móvel 120d",
+        "std": "Desvio Padrão 120d",
+        "series_a": "Retornos Ativo A (%, separados por vírgula)",
+        "series_b": "Retornos Ativo B (%, separados por vírgula)",
+        "drawdown": "Drawdown da Carteira (%)",
+        "monthly": "Aporte Mensal",
+        "years": "Horizonte (Anos)",
+        "cagr": "Retorno Anual Esperado (%)",
+        "ann_ret": "Retorno Anual da Estratégia (%)",
+        "rf": "Taxa Livre de Risco (%)",
+        "vol": "Volatilidade Anual (%)",
+        "down_vol": "Volatilidade Negativa (%)",
+        "out_risk": "Risco Máximo",
+        "out_units": "Tamanho Recomendado (Ações/Unid.)",
+        "out_notional": "Valor Nocional da Posição",
+        "out_margin": "Margem Necessária",
+        "out_rr": "Relação Risco / Retorno",
+        "out_be": "Taxa de Acerto de Equilíbrio",
+        "out_exp": "Expectativa Matemática (1R)",
+        "out_liq": "Preço Aprox. de Liquidação",
+        "out_avg": "Novo Preço Médio",
+        "out_total": "Custo Total Acumulado",
+        "out_z": "Z-Score do Spread",
+        "out_regime": "Regime Estatístico",
+        "out_corr": "Correlação de Pearson (r)",
+        "out_r2": "Coeficiente R²",
+        "out_rec": "Alta Necessária para Recuperar",
+        "out_kelly": "Kelly Completo / Meio Kelly",
+        "out_sharpe": "Índice Sharpe / Sortino",
+        "out_fv": "Valor Futuro Estimado",
+        "cta_title": "Automatize em 4.600+ pares diários (B3, EUA e Cripto)",
+        "cta_desc": "O MEANX calcula diariamente hedge ratios de 120 dias, Z-scores, cointegração B3 e backtests out-of-sample 70/30 sem código.",
+    },
 }
 
 
@@ -899,6 +958,40 @@ PSEO_COPY: dict[str, dict[str, str]] = {
         "faq_2_a": "No. MEANX es estrictamente un terminal de screening cuantitativo, backtesting e investigación estadística.",
         "faq_3_q": "¿Puedo probar parámetros personalizados en el terminal?",
         "faq_3_a": "Sí. Abre el terminal MEANX directamente desde esta página para configurar umbrales Z-score, límites de riesgo y matrices de correlación.",
+    },
+    "pt-br": {
+        "nav_calculators": "Calculadoras",
+        "nav_screeners": "Screeners",
+        "nav_blog": "Guias",
+        "kicker_calc": "Ferramenta Quantitativa Interativa · Grátis",
+        "kicker_screener": "Screener Quantitativo Ao Vivo · Atualizado Diariamente",
+        "kicker_asset": "Perfil Quantitativo de Mercado · Não é Recomendação",
+        "kicker_pair": "Laboratório de Long & Short e Cointegração",
+        "desc_calc": "{h1} gratuita e interativa. Calcule tamanho de posição, risco e Z-score online para ações da B3, EUA e cripto no MEANX.",
+        "desc_screener": "{h1}: cointegração de Engle-Granger ao vivo, Z-score móvel de 120 dias, filtros de volatilidade e backtests out-of-sample no MEANX.",
+        "desc_asset": "{h1}: correlação móvel de 120 dias, p-values de Engle-Granger, dispersão Z-score e backtesting out-of-sample líquido de taxas.",
+        "lead_calc": "Use a calculadora interativa abaixo para simular risco e tamanho de posição em tempo real para ações da B3, futuros e cripto. Sem cadastro — cálculo instantâneo no navegador.",
+        "lead_screener": "Resultados ao vivo do screener quantitativo MEANX com cointegração de Engle-Granger, Z-score de 120 dias e backtest out-of-sample 70/30.",
+        "lead_asset": "Perfil estatístico para {ticker} ({sector}) com Z-scores móveis, bandas de volatilidade e pares cointegrados.",
+        "lead_pair": "Perfil quantitativo de spread para {ticker} ({sector}) com correlação, estacionariedade de Engle-Granger e meia-vida.",
+        "paywall_badge": "ACESSO SCREENER PRO",
+        "paywall_title": "Desbloqueie mais de 4.600 sinais cointegrados ao vivo",
+        "paywall_desc": "Inicie 3 dias grátis para acessar pares da B3 (PETR4, VALE3, ITUB4), cripto e ações EUA com backtests 70/30.",
+        "paywall_cta": "Desbloquear Terminal (3 Dias Grátis)",
+        "open_prefill": "Abrir no Terminal MEANX (B3 & Cripto)",
+        "sector_label": "Setor / Coorte",
+        "mode_label": "Modo de Análise",
+        "priority_label": "Atualização",
+        "refresh_val": "Diária automática",
+        "method_h2": "Metodologia Quantitativa e Controle de Risco",
+        "method_body_1": "Para {h1}, o MEANX aplica disciplina estatística rigorosa: hedge ratios OLS móveis de 120 dias, teste de cointegração de Engle-Granger (p <= 0,05 ações B3/EUA, p <= 0,01 cripto) e meia-vida Ornstein-Uhlenbeck.",
+        "method_body_2": "Todas as simulações e backtests utilizam divisão cronológica 70/30 (in-sample / out-of-sample) sem viés de futuro, permitindo avaliar operações de Long & Short com transparência.",
+        "faq_1_q": "Como {h1} é calculada no MEANX?",
+        "faq_1_a": "As fórmulas rodam em tempo real no navegador sem necessidade de cadastro, usando os mesmos parâmetros de risco e desvio padrão aplicados no terminal quantitativo MEANX.",
+        "faq_2_q": "Isso é recomendação de compra ou venda de ativos?",
+        "faq_2_a": "Não. O MEANX é uma ferramenta exclusivamente estatística e educacional de pesquisa quantitativa e gestão de risco.",
+        "faq_3_q": "Posso usar essa metodologia para ações da B3 (PETR4, VALE3, ITUB4)?",
+        "faq_3_a": "Sim. Abra o terminal MEANX diretamente desta página para explorar o mercado BR · B3 com 40 ações líquidas atualizadas diariamente.",
     },
 }
 

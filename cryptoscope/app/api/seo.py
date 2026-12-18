@@ -194,6 +194,10 @@ async def llms_txt(request: Request):
 
 ### Português (Brasil — PT-BR) — Scanner Long & Short e Cointegração Ações B3
 - [MEANX Brasil — Scanner Long & Short B3 (PETR4, VALE3, ITUB4, BBDC4) vs QuantGO, Arbix & Nelogica]({base}/pt-br/)
+- [Calculadora de Tamanho de Posição Ações B3 (PT-BR)]({base}/pt-br/calculators/position-size-stocks)
+- [Calculadora de Spread e Z-Score Cointegração B3 (PT-BR)]({base}/pt-br/calculators/cointegration-zscore-calculator)
+- [Calculadora de Matriz de Correlação Ações B3 (PT-BR)]({base}/pt-br/calculators/stock-correlation-calculator)
+- [Calculadora do Critério de Kelly (PT-BR)]({base}/pt-br/calculators/kelly-criterion-calculator)
 - [Laboratório de Correlação e Cointegração B3 & Cripto (PT-BR)]({base}/pt-br/lab)
 - [Guias Quantitativos e Pairs Trading (PT-BR)]({base}/pt-br/guides)
 

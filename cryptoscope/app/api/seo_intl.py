@@ -808,9 +808,10 @@ async def intl_guide_detail(request: Request, locale: str, slug: str):
 
 def _pseo_hreflang_links(base: str, subpath: str) -> list[dict[str, str]]:
     clean = subpath if subpath.startswith("/") else f"/{subpath}"
+    locs = (*PSEO_LOCALES, "pt-br") if clean.startswith("/calculators/") else PSEO_LOCALES
     links = [
         {"hreflang": LOCALE_CONFIG[loc]["hreflang"], "href": f"{base}/{loc}{clean}"}
-        for loc in PSEO_LOCALES
+        for loc in locs
     ]
     links.append({"hreflang": "x-default", "href": f"{base}/en{clean}"})
     return links
@@ -818,10 +819,10 @@ def _pseo_hreflang_links(base: str, subpath: str) -> list[dict[str, str]]:
 
 async def _render_pseo_page(request: Request, locale: str, subpath: str) -> HTMLResponse:
     loc, cfg, ui = _require_locale(locale)
-    if loc not in PSEO_LOCALES:
+    clean_sub = subpath if subpath.startswith("/") else f"/{subpath}"
+    if loc not in PSEO_LOCALES and not (loc == "pt-br" and clean_sub.startswith("/calculators/")):
         raise HTTPException(status_code=404, detail="pSEO locale not available")
 
-    clean_sub = subpath if subpath.startswith("/") else f"/{subpath}"
     full_path = f"/{loc}{clean_sub}"
     page = await get_pseo_page_by_path(full_path)
     if page is None:
@@ -903,7 +904,10 @@ async def _render_pseo_page(request: Request, locale: str, subpath: str) -> HTML
             "intl_locale": loc,
             "cfg": cfg,
             "ui": ui,
-            "all_locales": {k: LOCALE_CONFIG[k] for k in PSEO_LOCALES},
+            "all_locales": {
+                k: LOCALE_CONFIG[k]
+                for k in ((*PSEO_LOCALES, "pt-br") if clean_sub.startswith("/calculators/") else PSEO_LOCALES)
+            },
             "base_url": base,
             "canonical_url": canonical,
             "hreflangs": _pseo_hreflang_links(base, clean_sub),
