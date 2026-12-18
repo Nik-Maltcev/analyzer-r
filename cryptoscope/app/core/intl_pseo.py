@@ -330,6 +330,50 @@ async def get_related_pseo(page: dict[str, Any], limit: int = 8) -> list[dict[st
         return [_localize_pseo_row(dict(r)) for r in await cur.fetchall()]
 
 
+_P2_PUBLISHED_CACHE: dict[tuple[str, int], set[str]] = {}
+
+
+async def _get_published_p2_paths(locale: str, limit: int) -> set[str]:
+    loc = locale.lower()
+    if limit <= 0 or loc not in PSEO_LOCALES:
+        return set()
+    key = (loc, limit)
+    cached = _P2_PUBLISHED_CACHE.get(key)
+    if cached is not None:
+        return cached
+    db_file = _db_path()
+    if not db_file.exists():
+        return set()
+    async with aiosqlite.connect(str(db_file)) as conn:
+        cur = await conn.execute(
+            """
+            SELECT url_path
+            FROM intl_pseo_pages
+            WHERE locale = ? AND priority_rank = 3
+            ORDER BY (db_ticker IS NOT NULL) DESC, id ASC
+            LIMIT ?
+            """,
+            (loc, limit),
+        )
+        paths = {str(r[0]) for r in await cur.fetchall()}
+    _P2_PUBLISHED_CACHE[key] = paths
+    return paths
+
+
+async def is_pseo_page_published(page: dict[str, Any]) -> bool:
+    settings = get_settings()
+    rank = int(page.get("priority_rank") or 99)
+    if rank <= settings.intl_pseo_max_priority:
+        return True
+    if rank == 3 and settings.intl_pseo_p2_limit_per_locale > 0:
+        allowed = await _get_published_p2_paths(
+            str(page.get("locale") or ""),
+            settings.intl_pseo_p2_limit_per_locale,
+        )
+        return str(page.get("url_path") or "") in allowed
+    return False
+
+
 async def get_pseo_sitemap_urls(
     locale: str,
     max_priority: int | None = None,
@@ -341,7 +385,9 @@ async def get_pseo_sitemap_urls(
     loc = locale.lower()
     if loc not in PSEO_LOCALES:
         return []
-    max_p = get_settings().intl_pseo_max_priority if max_priority is None else max_priority
+    settings = get_settings()
+    max_p = settings.intl_pseo_max_priority if max_priority is None else max_priority
+    p2_limit = settings.intl_pseo_p2_limit_per_locale if max_priority is None else 0
     out: list[tuple[str, str, str]] = [(f"/{loc}/blog", "0.8", "weekly")]
     async with aiosqlite.connect(str(db_file)) as conn:
         conn.row_factory = aiosqlite.Row
@@ -370,6 +416,20 @@ async def get_pseo_sitemap_urls(
             else:
                 prio, freq = "0.6", "weekly"
             out.append((r["url_path"], prio, freq))
+
+        if max_p < 3 and p2_limit > 0:
+            cur3 = await conn.execute(
+                """
+                SELECT url_path
+                FROM intl_pseo_pages
+                WHERE locale = ? AND priority_rank = 3
+                ORDER BY (db_ticker IS NOT NULL) DESC, id ASC
+                LIMIT ?
+                """,
+                (loc, p2_limit),
+            )
+            for r in await cur3.fetchall():
+                out.append((r["url_path"], "0.5", "weekly"))
     return out
 
 

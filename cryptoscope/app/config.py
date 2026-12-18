@@ -32,6 +32,7 @@ class Settings(BaseSettings):
         else "data/intl_pseo.db"
     )
     intl_pseo_max_priority: int = 1
+    intl_pseo_p2_limit_per_locale: int = 0
     port: int = 3000
     host: str = "0.0.0.0"
 

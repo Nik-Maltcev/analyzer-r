@@ -28,6 +28,7 @@ from app.core.intl_pseo import (
     get_pseo_sitemap_urls,
     get_related_pseo,
     get_screener_preview_rows,
+    is_pseo_page_published,
     list_bofu_articles,
 )
 from app.core.seo import get_live_market_enrichment
@@ -729,7 +730,7 @@ async def _render_pseo_page(request: Request, locale: str, subpath: str) -> HTML
 
     base = _base_url(request)
     canonical = f"{base}{full_path}"
-    is_published = page["priority_rank"] <= get_settings().intl_pseo_max_priority
+    is_published = await is_pseo_page_published(page)
     robots_meta = "index, follow" if is_published else "noindex, follow"
     content = build_pseo_content(page, loc)
 
