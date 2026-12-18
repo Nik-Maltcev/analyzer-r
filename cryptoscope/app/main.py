@@ -305,10 +305,40 @@ async def _get_dashboard_context(market: str = "crypto"):
 
 @app.get("/", response_class=HTMLResponse)
 async def landing(request: Request):
-    """Public product landing page."""
-    return templates.TemplateResponse(request, "landing.html", {
+    """Public product landing page with bot-safe browser locale redirect."""
+    from fastapi.responses import RedirectResponse
+    from app.i18n import LOCALE_COOKIE_NAME, detect_browser_locale
+
+    profile = get_product_profile()
+    explicit = request.query_params.get("lang") or request.cookies.get(LOCALE_COOKIE_NAME)
+    if not explicit:
+        detected = detect_browser_locale(request, profile)
+        if detected and detected != "ru":
+            slug = "pt-br" if detected.lower() == "pt-br" else detected.lower()
+            if slug in ("en", "de", "fr", "es", "pt-br"):
+                return RedirectResponse(
+                    url=f"/{slug}/",
+                    status_code=302,
+                    headers={"Vary": "Accept-Language"},
+                )
+
+    response = templates.TemplateResponse(request, "landing.html", {
         "request": request,
     })
+    if request.query_params.get("lang") in profile.supported_locales:
+        is_https = (
+            request.headers.get("x-forwarded-proto", "").split(",", 1)[0].strip().lower() == "https"
+            or request.url.scheme == "https"
+        )
+        response.set_cookie(
+            key=LOCALE_COOKIE_NAME,
+            value=request.query_params["lang"],
+            max_age=365 * 24 * 60 * 60,
+            secure=is_https,
+            samesite="lax",
+            path="/",
+        )
+    return response
 
 
 @app.get("/privacy/extension", response_class=HTMLResponse)

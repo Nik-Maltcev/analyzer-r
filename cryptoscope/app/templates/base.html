@@ -174,10 +174,12 @@
                 </div>
             </details>
             {% endif %}
-            <div class="live-status" id="live-status">
+            <button type="button" class="live-status" id="live-status"
+                    style="cursor:pointer;"
+                    onclick="showLiveFeedStatus()">
                 <span class="status-dot offline" id="ws-dot"></span>
                 <span class="live-text" id="ws-text">Offline</span>
-            </div>
+            </button>
             <div id="auth-status">
                 {% include "components/auth_status.html" %}
             </div>
@@ -203,6 +205,17 @@
                 this.classList.add('active');
             });
         });
+
+        // Live status click feedback (prevents dead clicks)
+        window.showLiveFeedStatus = function() {
+            const mkt = window.currentMarket || window.CRYPTOSCOPE_INITIAL_MARKET || 'crypto';
+            const fresh = (window.MEANX_MARKET_FRESHNESS || {})[mkt] || '';
+            const wsText = (document.getElementById('ws-text')?.textContent || 'Live').trim();
+            const msg = fresh
+                ? `${wsText} · ${mkt.toUpperCase()} (${fresh})`
+                : `${wsText} · ${mkt.toUpperCase()}`;
+            if (typeof showToast === 'function') showToast(msg, 'success');
+        };
 
         // Heartbeat ping
         setInterval(() => {

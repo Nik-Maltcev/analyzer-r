@@ -30,6 +30,83 @@ TRANSLATION_PATTERNS = {
 }
 
 
+BOT_USER_AGENT_TOKENS = (
+    "bot",
+    "crawler",
+    "spider",
+    "slurp",
+    "yandex",
+    "google",
+    "bing",
+    "duckduck",
+    "baiduspider",
+    "gptbot",
+    "oai-searchbot",
+    "chatgpt-user",
+    "claudebot",
+    "perplexitybot",
+    "applebot",
+    "ahrefs",
+    "semrush",
+    "facebookexternalhit",
+    "telegrambot",
+    "whatsapp",
+    "curl/",
+    "python-urllib",
+    "httpx",
+    "wget",
+)
+
+
+def is_crawler_request(request: Request) -> bool:
+    ua = (request.headers.get("user-agent") or "").lower()
+    if not ua:
+        return True
+    return any(tok in ua for tok in BOT_USER_AGENT_TOKENS)
+
+
+def detect_browser_locale(
+    request: Request,
+    profile: ProductProfile | None = None,
+) -> str | None:
+    profile = profile or get_product_profile()
+    header = (request.headers.get("accept-language") or "").strip()
+    if not header or is_crawler_request(request):
+        return None
+
+    supported_map = {loc.lower(): loc for loc in profile.supported_locales}
+    parsed: list[tuple[float, int, str]] = []
+    for idx, part in enumerate(header.split(",")):
+        piece = part.strip()
+        if not piece:
+            continue
+        segs = [s.strip() for s in piece.split(";")]
+        lang_tag = segs[0].lower()
+        q = 1.0
+        for seg in segs[1:]:
+            if seg.startswith("q="):
+                try:
+                    q = float(seg[2:])
+                except ValueError:
+                    q = 0.0
+        parsed.append((q, -idx, lang_tag))
+
+    parsed.sort(reverse=True)
+    for _, _, tag in parsed:
+        if tag in supported_map:
+            return supported_map[tag]
+        base = tag.split("-", 1)[0]
+        if base == "pt" and "pt-br" in supported_map:
+            return supported_map["pt-br"]
+        if base in supported_map:
+            return supported_map[base]
+
+    # Browser sent Accept-Language with a non-RU language (e.g. pl, nl, it, ja) -> default to EN
+    if "en" in supported_map:
+        return supported_map["en"]
+    return None
+
+
 def request_locale(
     request: Request,
     profile: ProductProfile | None = None,
@@ -38,11 +115,12 @@ def request_locale(
     requested = request.query_params.get("lang") or request.cookies.get(
         LOCALE_COOKIE_NAME
     )
-    return (
-        requested
-        if requested in profile.supported_locales
-        else profile.locale
-    )
+    if requested in profile.supported_locales:
+        return requested
+    detected = detect_browser_locale(request, profile)
+    if detected in profile.supported_locales:
+        return detected
+    return profile.locale
 
 
 # Russian source phrases are used as stable message IDs while the legacy
