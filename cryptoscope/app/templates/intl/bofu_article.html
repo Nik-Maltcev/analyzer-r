@@ -34,16 +34,54 @@
         </div>
     </section>
 
+    {% set _kt = {
+        'en': {
+            'h': 'Key Takeaways (2026)',
+            'b1_k': 'Engle-Granger Cointegration & Z-Score:',
+            'b1_v': 'p <= 0.05 (equities) / p <= 0.01 (crypto), 120-day rolling OLS hedge ratio, Ornstein-Uhlenbeck half-life, and 70/30 out-of-sample walk-forward backtests.',
+            'b2_k': 'No-Code Multi-Market Coverage:',
+            'b2_v': 'US Stocks & ETFs (NYSE/NASDAQ), 80+ Cryptocurrencies, and Brazil B3 Long & Short equities (PETR4, VALE3, ITUB4) in one browser terminal.',
+            'b3_k': 'Access:',
+            'b3_v': '15 free quantitative calculators + 3-day full terminal trial (no credit card, 1-click Google Sign-In; $9.90/mo afterwards).'
+        },
+        'de': {
+            'h': 'Wichtigste Erkenntnisse (2026)',
+            'b1_k': 'Engle-Granger-Kointegration & Z-Score:',
+            'b1_v': 'p <= 0,05 (Aktien) / p <= 0,01 (Krypto), rollierendes 120-Tage-OLS-Hedge-Ratio, Ornstein-Uhlenbeck-Halbwertszeit und 70/30 Out-of-Sample-Backtests.',
+            'b2_k': 'No-Code Multi-Markt-Scanner:',
+            'b2_v': 'US-Aktien & ETFs (NYSE/NASDAQ), 80+ Kryptowährungen und Brasilien-B3-Aktien in einem Web-Terminal ohne Python oder Pine Script.',
+            'b3_k': 'Zugang & Preise:',
+            'b3_v': '15 kostenlose Quant-Rechner + 3 Tage kostenloser Vollzugriff (keine Kreditkarte, 1-Klick-Google-Login; danach 8,90 EUR/Monat).'
+        },
+        'fr': {
+            'h': 'Points clés (2026)',
+            'b1_k': 'Cointégration Engle-Granger & Z-Score :',
+            'b1_v': 'p <= 0,05 (actions) / p <= 0,01 (crypto), ratio de couverture OLS glissant 120 jours, demi-vie Ornstein-Uhlenbeck et backtests out-of-sample 70/30.',
+            'b2_k': 'Screener Multi-Marchés Sans Code :',
+            'b2_v': 'Actions US & ETF (NYSE/NASDAQ), 80+ cryptomonnaies et actions B3 Brésil dans un seul terminal web sans programmation.',
+            'b3_k': 'Accès & Tarifs :',
+            'b3_v': '15 calculateurs quantitatifs gratuits + essai complet de 3 jours (sans carte bancaire, connexion Google en 1 clic ; ensuite 8,90 EUR/mois).'
+        },
+        'es': {
+            'h': 'Puntos clave (2026)',
+            'b1_k': 'Cointegración Engle-Granger y Z-Score:',
+            'b1_v': 'p <= 0,05 (acciones) / p <= 0,01 (cripto), ratio de cobertura OLS móvil de 120 días, vida media Ornstein-Uhlenbeck y backtests out-of-sample 70/30.',
+            'b2_k': 'Screener Multimercado Sin Código:',
+            'b2_v': 'Acciones EE. UU. y ETFs (NYSE/NASDAQ), más de 80 criptomonedas y acciones B3 Brasil en un solo terminal web sin programar.',
+            'b3_k': 'Acceso y Precios:',
+            'b3_v': '15 calculadoras cuantitativas gratis + prueba completa de 3 días (sin tarjeta, acceso con Google en 1 clic; luego 8,90 EUR/mes).'
+        }
+    }.get(intl_locale) %}
+    {% if _kt %}
     <section class="seo-section" style="padding:18px 20px; border-left:3px solid var(--seo-accent); background:rgba(16,185,129,0.05); border-radius:0 10px 10px 0;">
-        <h2 style="margin-top:0; font-size:17px;">
-            {% if intl_locale == 'de' %}Wichtigste Erkenntnisse (2026){% elif intl_locale == 'fr' %}Points clés (2026){% elif intl_locale == 'es' %}Puntos clave (2026){% else %}Key Takeaways (2026){% endif %}
-        </h2>
+        <h2 style="margin-top:0; font-size:17px;">{{ _kt.h }}</h2>
         <ul style="margin:8px 0 0; padding-left:18px; line-height:1.65; color:var(--seo-text);">
-            <li><strong>Engle-Granger Cointegration &amp; Z-Score:</strong> <code>p &lt;= 0.05</code> (equities) / <code>p &lt;= 0.01</code> (crypto), 120-day rolling OLS hedge ratio, Ornstein-Uhlenbeck half-life, and 70/30 out-of-sample walk-forward backtests.</li>
-            <li><strong>No-Code Multi-Market Coverage:</strong> US Stocks &amp; ETFs (NYSE/NASDAQ), 80+ Cryptocurrencies, and Brazil B3 Long &amp; Short equities (PETR4, VALE3, ITUB4) in one browser terminal.</li>
-            <li><strong>Access:</strong> 15 free quantitative calculators + 3-day full terminal trial (no credit card, 1-click Google Sign-In; $9.90/mo afterwards).</li>
+            <li><strong>{{ _kt.b1_k }}</strong> {{ _kt.b1_v }}</li>
+            <li><strong>{{ _kt.b2_k }}</strong> {{ _kt.b2_v }}</li>
+            <li><strong>{{ _kt.b3_k }}</strong> {{ _kt.b3_v }}</li>
         </ul>
     </section>
+    {% endif %}
 
     <section class="seo-section" id="comparison">
         <h2>{{ article.ui.table_h2 }}</h2>

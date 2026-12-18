@@ -7,6 +7,7 @@
 
 {% block structured_data %}
 {% if page_ld %}<script type="application/ld+json">{{ page_ld|safe }}</script>{% endif %}
+{% if faq_ld %}<script type="application/ld+json">{{ faq_ld|safe }}</script>{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -184,6 +185,44 @@
         {% endfor %}
     </div>
 </section>
+
+{% if aio_block %}
+<section class="seo-section" id="comparison">
+    <h2>{{ aio_block.comp_h2 }}</h2>
+    <div class="seo-table-wrap">
+        <table class="seo-table">
+            <thead>
+                <tr>
+                    {% for h in aio_block.comp_headers %}
+                    <th>{{ h }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in aio_block.comp_rows %}
+                <tr>
+                    {% for cell in row %}
+                    <td>{% if loop.first %}<strong>{{ cell }}</strong>{% else %}{{ cell }}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="seo-section" id="faq">
+    <h2>{{ aio_block.faq_h2 }}</h2>
+    <div class="seo-faq-list">
+        {% for item in aio_block.faqs %}
+        <details class="seo-faq-item" {% if loop.first %}open{% endif %}>
+            <summary>{{ item.q }}</summary>
+            <p>{{ item.a }}</p>
+        </details>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 
 <p class="seo-disclaimer">{{ ui.disclaimer }}</p>
 {% endblock %}

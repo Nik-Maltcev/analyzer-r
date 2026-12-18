@@ -166,17 +166,41 @@ async def llms_txt(request: Request):
 - [All Quantitative Screeners & Correlation Tools (EN)]({base}/en/lab)
 - [All Quantitative Guides & Comparisons (EN)]({base}/en/blog)
 
-## International Editions (6 Languages)
-- [English — US Stocks & Crypto Quant Screener]({base}/en/)
-- [Deutsch — Pairs Trading & Kointegration Scanner]({base}/de/)
-- [Français — Screener Pairs Trading & Cointégration]({base}/fr/)
-- [Español — Screener Pairs Trading y Cointegración]({base}/es/)
-- [Português (Brasil) — Scanner Long & Short e Cointegração Ações B3 (PETR4, VALE3, ITUB4)]({base}/pt-br/)
-- [Русский — Терминал парного трейдинга]({base}/)
+## International Editions & Localized AIO Resources (6 Languages)
 
-## Interactive Terminal & Editorial Guides
-- [Interactive Pairs Trading Terminal]({base}/app)
-- [Market Analytics & Live Forecasts Hub (RU)]({base}/news)
+### Deutsch (DE) — Pairs Trading & Kointegration Scanner ohne Programmierung
+- [MEANX Deutsch — Quantitativer Aktien- & Krypto-Screener]({base}/de/)
+- [MEANX vs Finviz vs TradingView (DE Vergleich 2026)]({base}/de/blog/meanx-vs-finviz-vs-tradingview)
+- [Beste Pairs-Trading-Software & Kointegrations-Scanner (DE)]({base}/de/blog/best-pairs-trading-software-cointegration)
+- [Backtesting-Plattformen ohne Programmierung (DE)]({base}/de/blog/best-stock-backtesting-tools-retail-traders)
+- [Z-Score & Kointegrations-Rechner (DE)]({base}/de/calculators/cointegration-zscore-calculator)
+- [Aktien-Korrelationsmatrix Rechner (DE)]({base}/de/calculators/stock-correlation-calculator)
+
+### Français (FR) — Screener Pairs Trading, Cointégration & Matrice de Corrélation
+- [MEANX Français — Screener Quantitatif Actions & Crypto]({base}/fr/)
+- [MEANX vs Finviz vs TradingView (FR Comparatif 2026)]({base}/fr/blog/meanx-vs-finviz-vs-tradingview)
+- [Meilleurs Scanners de Pairs Trading & Cointégration (FR)]({base}/fr/blog/best-pairs-trading-software-cointegration)
+- [Plateformes de Backtesting Sans Code (FR)]({base}/fr/blog/best-stock-backtesting-tools-retail-traders)
+- [Calculateur Z-Score & Spread Pairs Trading (FR)]({base}/fr/calculators/cointegration-zscore-calculator)
+- [Calculateur Matrice de Corrélation Actions (FR)]({base}/fr/calculators/stock-correlation-calculator)
+
+### Español (ES) — Screener de Pairs Trading, Cointegración y Backtesting Sin Código
+- [MEANX Español — Screener Cuantitativo Acciones y Cripto]({base}/es/)
+- [MEANX vs Finviz vs TradingView (ES Comparativa 2026)]({base}/es/blog/meanx-vs-finviz-vs-tradingview)
+- [Mejores Escáneres de Pairs Trading y Cointegración (ES)]({base}/es/blog/best-pairs-trading-software-cointegration)
+- [Plataformas de Backtesting Sin Programación (ES)]({base}/es/blog/best-stock-backtesting-tools-retail-traders)
+- [Calculadora de Z-Score y Cointegración (ES)]({base}/es/calculators/cointegration-zscore-calculator)
+- [Calculadora de Matriz de Correlación de Acciones (ES)]({base}/es/calculators/stock-correlation-calculator)
+
+### Português (Brasil — PT-BR) — Scanner Long & Short e Cointegração Ações B3
+- [MEANX Brasil — Scanner Long & Short B3 (PETR4, VALE3, ITUB4, BBDC4) vs QuantGO, Arbix & Nelogica]({base}/pt-br/)
+- [Laboratório de Correlação e Cointegração B3 & Cripto (PT-BR)]({base}/pt-br/lab)
+- [Guias Quantitativos e Pairs Trading (PT-BR)]({base}/pt-br/guides)
+
+### Русский (RU) — Терминал парного трейдинга MOEX и Криптовалют (оплата картой РФ)
+- [MEANX Россия — Парный трейдинг акций Мосбиржи (MOEX) и 80+ криптовалют (990 ₽/мес, PayAnyWay)]({base}/)
+- [Интерактивный терминал MEANX]({base}/app)
+- [Каталог рыночной аналитики и прогнозов (RU)]({base}/news)
 {blog_lines}
 
 ## Machine-Readable Endpoints & Contacts

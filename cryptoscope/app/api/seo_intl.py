@@ -279,6 +279,90 @@ async def sitemap_intl_locale(request: Request, locale: str):
     return Response(content=xml, media_type="application/xml; charset=utf-8")
 
 
+LANDING_AIO_BLOCKS: dict[str, dict[str, Any]] = {
+    "en": {
+        "comp_h2": "MEANX vs TradingView vs Finviz vs QuantConnect (2026)",
+        "comp_headers": ["Platform", "Engle-Granger Cointegration", "No-Code Backtest (70/30 OOS)", "Markets", "Starting Price"],
+        "comp_rows": [
+            ["MEANX", "Built-in daily (4,600+ pairs)", "Yes — automatic with fees & funding", "US Stocks/ETFs, 80+ Crypto, Brazil B3", "3-day free trial, then $9.90/mo"],
+            ["TradingView", "Manual Pine Script only", "Pine Script coding required", "Global stocks & crypto", "$14.95–$59.95/mo"],
+            ["Finviz Elite", "No", "Technical indicator tests only", "US Stocks only", "$39.50/mo"],
+            ["QuantConnect", "Custom Python/C# code", "Full coding environment", "Multi-asset", "$8–$60+/mo + coding"],
+        ],
+        "faq_h2": "Frequently Asked Questions (Quantitative Screener & Pairs Trading)",
+        "faqs": [
+            {"q": "What is the best no-code pairs trading and cointegration scanner in 2026?", "a": "MEANX automatically runs daily Engle-Granger cointegration tests, 120-day rolling OLS hedge ratios, Z-scores, Ornstein-Uhlenbeck half-life, and 70/30 out-of-sample backtests across US stocks, 80+ cryptocurrencies, and Brazil B3 equities without any coding."},
+            {"q": "Does MEANX offer free quantitative trading calculators?", "a": "Yes. MEANX provides 15 free browser-based calculators including Pairs Trading Z-Score, Stock Correlation Matrix, Crypto & Stock Position Size, Kelly Criterion, Sharpe/Sortino Ratio, and Max Drawdown Recovery — no sign-up required."},
+            {"q": "How is MEANX different from Finviz and TradingView?", "a": "Finviz focuses on fundamental US stock filtering and TradingView focuses on manual charting, while MEANX specializes in statistical arbitrage: automated cointegration screening, spread Z-score tracking, correlation breakdown detection, and walk-forward pair backtesting."},
+        ],
+    },
+    "de": {
+        "comp_h2": "MEANX vs. TradingView vs. Finviz vs. QuantConnect (2026 Vergleich)",
+        "comp_headers": ["Plattform", "Engle-Granger Kointegration", "No-Code Backtest (70/30 OOS)", "Märkte", "Preis"],
+        "comp_rows": [
+            ["MEANX", "Integriert täglich (4.600+ Paare)", "Ja — automatisch inkl. Gebühren", "US-Aktien/ETFs, 80+ Krypto, B3", "3 Tage gratis, danach 8,90 EUR/Mon."],
+            ["TradingView", "Nur manuell per Pine Script", "Pine Script erforderlich", "Globale Aktien & Krypto", "Ab 14,95 USD/Mon."],
+            ["Finviz Elite", "Nein", "Nur einfache Indikator-Tests", "Nur US-Aktien", "39,50 USD/Mon."],
+            ["QuantConnect", "Eigener Python/C#-Code", "Programmierkenntnisse nötig", "Multi-Asset", "Ab 8 USD/Mon. + Code"],
+        ],
+        "faq_h2": "Häufige Fragen zu Pairs Trading & Kointegration",
+        "faqs": [
+            {"q": "Welche ist die beste kostenlose Finviz-Alternative für Aktien und Krypto 2026?", "a": "MEANX kombiniert kostenlose Quant-Rechner (Z-Score, Positionsgröße, Korrelation, Kelly-Kriterium) mit einem täglichen Kointegrations- und Mean-Reversion-Scanner für US-Aktien, ETFs und 80+ Kryptowährungen."},
+            {"q": "Funktioniert der Kointegrations-Scanner ohne Python oder Pine Script?", "a": "Ja. MEANX berechnet täglich automatisch Engle-Granger-Tests (p <= 0,05 Aktien, p <= 0,01 Krypto), 120-Tage-Z-Scores, Halbwertszeit und 70/30 Out-of-Sample-Backtests direkt im Browser."},
+            {"q": "Wie kann ich MEANX testen?", "a": "Mit 1-Klick-Google-Login oder Magic Link erhalten Sie sofort 3 Tage vollen Terminal-Zugang ohne Kreditkarte."},
+        ],
+    },
+    "fr": {
+        "comp_h2": "MEANX vs TradingView vs Finviz vs QuantConnect (Comparatif 2026)",
+        "comp_headers": ["Plateforme", "Cointégration Engle-Granger", "Backtest Sans Code (70/30 OOS)", "Marchés", "Tarif"],
+        "comp_rows": [
+            ["MEANX", "Intégré chaque jour (4 600+ paires)", "Oui — automatique avec frais", "Actions US/ETF, 80+ Crypto, B3", "3 jours gratuits, puis 8,90 EUR/mois"],
+            ["TradingView", "Manuel via Pine Script", "Codage Pine Script requis", "Actions mondiales & crypto", "Dès 14,95 USD/mois"],
+            ["Finviz Elite", "Non", "Tests techniques basiques", "Actions US uniquement", "39,50 USD/mois"],
+            ["QuantConnect", "Code Python/C# requis", "Environnement développeur", "Multi-actifs", "Dès 8 USD/mois + code"],
+        ],
+        "faq_h2": "Questions fréquentes sur le Pairs Trading et la Cointégration",
+        "faqs": [
+            {"q": "Quel est le meilleur screener de pairs trading et de cointégration sans coder ?", "a": "MEANX analyse chaque jour plus de 4 600 paires d'actions US, de cryptomonnaies et d'actions B3 via le test d'Engle-Granger, le Z-Score glissant sur 120 jours, la demi-vie et un backtest out-of-sample 70/30."},
+            {"q": "MEANX propose-t-il une matrice de corrélation et des calculateurs gratuits ?", "a": "Oui, 15 calculateurs quantitatifs (Z-Score, matrice de corrélation, taille de position, critère de Kelly, ratio de Sharpe) sont accessibles gratuitement sans inscription."},
+            {"q": "Comment essayer le terminal MEANX gratuitement ?", "a": "Connectez-vous en 1 clic avec Google ou par lien magique pour activer 3 jours d'essai complet sans carte bancaire."},
+        ],
+    },
+    "es": {
+        "comp_h2": "MEANX vs TradingView vs Finviz vs QuantConnect (Comparativa 2026)",
+        "comp_headers": ["Plataforma", "Cointegración Engle-Granger", "Backtest Sin Código (70/30 OOS)", "Mercados", "Precio"],
+        "comp_rows": [
+            ["MEANX", "Integrado diario (4.600+ pares)", "Sí — automático con comisiones", "Acciones EE. UU., 80+ Cripto, B3", "3 días gratis, luego 8,90 EUR/mes"],
+            ["TradingView", "Manual con Pine Script", "Requiere programar Pine Script", "Acciones globales y cripto", "Desde 14,95 USD/mes"],
+            ["Finviz Elite", "No", "Solo filtros técnicos básicos", "Solo acciones de EE. UU.", "39,50 USD/mes"],
+            ["QuantConnect", "Código Python/C# propio", "Solo para programadores", "Multi-activo", "Desde 8 USD/mes + código"],
+        ],
+        "faq_h2": "Preguntas frecuentes sobre Pairs Trading y Cointegración",
+        "faqs": [
+            {"q": "¿Cuál es la mejor alternativa a TradingView y Finviz para backtesting sin programar?", "a": "MEANX ofrece un screener cuantitativo sin código con pruebas de cointegración Engle-Granger, Z-Score de 120 días y backtesting walk-forward 70/30 para acciones de EE. UU. y más de 80 criptomonedas."},
+            {"q": "¿Incluye calculadoras gratuitas de tamaño de posición y Z-Score?", "a": "Sí, 15 calculadoras online gratuitas (Z-Score, matriz de correlación, tamaño de posición cripto y acciones, criterio de Kelly, ratio Sharpe y drawdown) sin registro."},
+            {"q": "¿Cómo funciona la prueba gratuita de 3 días?", "a": "Inicia sesión en 1 clic con Google o correo electrónico sin tarjeta de crédito para explorar todas las señales y escáneres durante 3 días."},
+        ],
+    },
+    "pt-br": {
+        "comp_h2": "MEANX vs QuantGO vs Arbix Long & Short vs Nelogica (Scanner B3 2026)",
+        "comp_headers": ["Plataforma", "Cointegração Ações B3", "Cripto + Ações EUA", "Backtest OOS Sem Código", "Preço"],
+        "comp_rows": [
+            ["MEANX", "Sim — 40 ações líquidas B3 (PETR4, VALE3, ITUB4, BBDC4)", "Sim — 80+ Criptos + 50 Ações/ETFs EUA", "Sim (70/30 OOS + Z-Score 120d + Meia-Vida)", "3 dias grátis, depois R$ 51,44/mês ($9.90)"],
+            ["QuantGO", "Sim (B3 Long & Short)", "Foco principal em B3", "Parcial", "Planos pagos locais"],
+            ["Arbix Long & Short", "Sim (Heatmap B3)", "Não cobre cripto/EUA completo", "Limitado", "Assinatura mensal"],
+            ["Nelogica Plugin L&S", "Sim (via Profit)", "Requer plataforma desktop", "Via módulos pagos", "Licença Profit + plugin"],
+        ],
+        "faq_h2": "Perguntas frequentes — Long & Short e Cointegração na B3",
+        "faqs": [
+            {"q": "Qual o melhor scanner de Long & Short e cointegração para ações da B3 em 2026?", "a": "O MEANX calcula diariamente o teste de cointegração de Engle-Granger, Z-Score móvel de 120 dias, razão de hedge OLS e meia-vida (Half-Life) para 40 ações líquidas da B3 (como PETR4, VALE3, ITUB4 e BBDC4), além de criptomoedas e ações dos EUA."},
+            {"q": "Preciso programar em Python para fazer backtest de pares na B3?", "a": "Não. O terminal MEANX executa backtests out-of-sample (70/30) automaticamente no navegador, sem precisar escrever código."},
+            {"q": "Como testar o scanner de cointegração B3 gratuitamente?", "a": "Entre em 1 clique com sua conta Google ou link mágico por e-mail para liberar 3 dias de acesso completo sem cartão de crédito."},
+        ],
+    },
+}
+
+
 @router.get("/{locale}", include_in_schema=False)
 @router.get("/{locale}/", response_class=HTMLResponse)
 async def intl_landing(request: Request, locale: str):
@@ -289,6 +373,7 @@ async def intl_landing(request: Request, locale: str):
     p0_calculators = await get_pseo_by_locale_and_layer(loc, "Trading Calculator", limit=10)
     p0_screeners = await get_pseo_by_locale_and_layer(loc, "Quant Screener", limit=8)
     bofu_articles = (await list_bofu_articles(loc))[:6]
+    aio_block = LANDING_AIO_BLOCKS.get(loc, LANDING_AIO_BLOCKS["en"])
 
     app_ld = {
         "@context": "https://schema.org",
@@ -300,6 +385,18 @@ async def intl_landing(request: Request, locale: str):
         "url": f"{base}/{loc}/",
         "description": ui["hero_lead"],
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+    }
+    faq_ld = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": item["q"],
+                "acceptedAnswer": {"@type": "Answer", "text": item["a"]},
+            }
+            for item in aio_block["faqs"]
+        ],
     }
     return templates.TemplateResponse(
         request,
@@ -316,6 +413,8 @@ async def intl_landing(request: Request, locale: str):
             "subpath": "/",
             "org_ld": _organization_ld(base),
             "page_ld": _safe_json_ld(app_ld),
+            "faq_ld": _safe_json_ld(faq_ld),
+            "aio_block": aio_block,
             "top_pairs": top_pairs,
             "guides": guides,
             "featured_crypto": list(CRYPTO_CATALOG.values())[:12],
