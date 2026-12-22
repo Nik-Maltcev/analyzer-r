@@ -152,11 +152,21 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function changeLocale(locale) {
-    const response = await fetch(`/api/locale?lang=${encodeURIComponent(locale)}`, {
-        method: 'POST',
-        credentials: 'same-origin'
-    });
-    if (response.ok) window.location.reload();
+    let ok = false;
+    try {
+        const response = await fetch(`/api/locale?lang=${encodeURIComponent(locale)}`, {
+            method: 'POST',
+            credentials: 'same-origin'
+        });
+        ok = response.ok;
+    } catch (_) {}
+    const url = new URL(window.location.href);
+    if (ok) {
+        url.searchParams.delete('lang');
+    } else {
+        url.searchParams.set('lang', locale);
+    }
+    window.location.assign(url.toString());
 }
 window.changeLocale = changeLocale;
 
